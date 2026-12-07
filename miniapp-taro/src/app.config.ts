@@ -3,9 +3,6 @@ export default defineAppConfig({
   pages: [
     'pages/login/login',
     'pages/login/email-login',
-    'pages/admin/login',
-    'pages/admin/dashboard',
-    'pages/admin/module',
     'pages/index/index',
     'pages/product/detail',
     'pages/giftbox/custom',
@@ -21,6 +18,14 @@ export default defineAppConfig({
     'pages/culture/promo-player',
     'pages/culture/handmade',
     'pages/common/rich-detail',
+  ],
+  /* 管理后台仅管理员使用，拆入分包减小主包体积；
+     跳转引用均为绝对路径，分包后无需调整 */
+  subPackages: [
+    {
+      root: 'pages/admin',
+      pages: ['login', 'dashboard', 'module'],
+    },
   ],
   window: {
     backgroundTextStyle: 'light',
