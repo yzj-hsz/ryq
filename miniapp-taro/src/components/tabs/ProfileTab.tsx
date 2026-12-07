@@ -325,7 +325,7 @@ export default function ProfileTab({ active }: Props) {
               </View>
             )}
             {diyRecords.map((record, idx) => (
-              <View key={record.id} className='diy-card active-scale animate-slide-up' style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onPreviewDiy(record)}>
+              <View key={record.id} className='diy-card tap-feedback animate-slide-up' hoverClass='pressed' style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onPreviewDiy(record)}>
                 <Image className='diy-cover' src={getAssetUrl(record.preview_image_url)} mode='aspectFill' />
                 <View className='diy-info'>
                   <Text className='diy-name'>{record.title || '未命名方案'}</Text>
@@ -354,7 +354,7 @@ export default function ProfileTab({ active }: Props) {
               </View>
             )}
           </View>
-          <Button type='primary' className='logout-btn active-scale animate-slide-up' onClick={logout}>退出登录</Button>
+          <Button type='primary' className='logout-btn animate-slide-up' onClick={logout}>退出登录</Button>
         </>
       )}
 

@@ -248,19 +248,19 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
       </View>
 
       <View className='quick-entries animate-slide-up' style={{ animationDelay: '0.1s' }}>
-        <View className='quick-entry active-scale' onClick={() => onSwitchTab(1)}>
+        <View className='quick-entry tap-feedback' hoverClass='pressed' onClick={() => onSwitchTab(1)}>
           <View className='icon-wrap w1'>文</View>
           <Text className='entry-label'>饶平文创</Text>
         </View>
-        <View className='quick-entry active-scale' onClick={() => onSwitchTab(3)}>
+        <View className='quick-entry tap-feedback' hoverClass='pressed' onClick={() => onSwitchTab(3)}>
           <View className='icon-wrap w2'>知</View>
           <Text className='entry-label'>认识饶平</Text>
         </View>
-        <View className='quick-entry active-scale' onClick={() => onSwitchTab(1, 'assist')}>
+        <View className='quick-entry tap-feedback' hoverClass='pressed' onClick={() => onSwitchTab(1, 'assist')}>
           <View className='icon-wrap w3'>助</View>
           <Text className='entry-label'>茶染任务</Text>
         </View>
-        <View className='quick-entry active-scale' onClick={() => onSwitchTab(2)}>
+        <View className='quick-entry tap-feedback' hoverClass='pressed' onClick={() => onSwitchTab(2)}>
           <View className='icon-wrap w4'>玩</View>
           <Text className='entry-label'>玩转饶平</Text>
         </View>
@@ -270,7 +270,7 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
       {data.banners.length > 0 && (
         <View className='banner-grid animate-slide-up' style={{ animationDelay: '0.2s' }}>
           {data.banners.map((banner) => (
-            <View key={banner.id} className='banner-item active-scale' onClick={() => onBannerTap(banner)}>
+            <View key={banner.id} className='banner-item tap-feedback' hoverClass='pressed' onClick={() => onBannerTap(banner)}>
               <Image className='banner-img' src={formatUrl(banner.image_url)} mode='aspectFill' lazyLoad />
               <View className='banner-info'><Text className='banner-title'>{banner.title}</Text></View>
             </View>
@@ -282,7 +282,7 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
       {data.highlights.length > 0 && (
         <View className='highlight-grid animate-slide-up' style={{ animationDelay: '0.3s' }}>
           {data.highlights.map((highlight) => (
-            <View key={highlight.id} className='h-card active-scale' onClick={() => Taro.navigateTo({ url: `/pages/common/rich-detail?type=highlight&id=${highlight.id}` })}>
+            <View key={highlight.id} className='h-card tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/common/rich-detail?type=highlight&id=${highlight.id}` })}>
               <Text className='h-icon'>{highlight.icon}</Text>
               <Text className='h-title'>{highlight.title}</Text>
               <Text className='h-sum'>{highlight.summary}</Text>

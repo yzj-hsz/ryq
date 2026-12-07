@@ -92,7 +92,7 @@ export default function KnowTab({ active }: Props) {
             </View>
           )}
           {articles.map((article) => (
-            <View key={article.id} className='rz-card active-scale' onClick={() => Taro.navigateTo({ url: `/pages/culture/detail?id=${article.id}` })}>
+            <View key={article.id} className='rz-card tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/culture/detail?id=${article.id}` })}>
               <View className='rz-img-wrap'>
                 <Image className='rz-img' src={formatUrl(article.cover_url)} mode='aspectFill' />
                 {article.list_no != null && <Text className='rz-num'>{article.list_no}</Text>}

@@ -72,7 +72,7 @@ export default function PlayTab({ active }: Props) {
           </View>
         )}
         {items.map((item) => (
-          <View key={item.id} className='exp-card active-scale' onClick={() => Taro.navigateTo({ url: `/pages/experience/detail?id=${item.id}` })}>
+          <View key={item.id} className='exp-card tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/experience/detail?id=${item.id}` })}>
             <View className='exp-img-wrap'>
               <Image className='exp-img' src={formatUrl(item.cover_url)} mode='aspectFill' />
               {item.badge && <View className='exp-badge' style={{ background: item.badge_color || '#b8763e' }}>{item.badge}</View>}
