@@ -7,6 +7,8 @@ $app-muted: #8a7b70;
 $app-border: #ede4da;
 $nav-bg: #4a2e1b;
 $nav-active: #f0cb78;
+/* TSX 组件 props 使用的对应值见 src/styles/tokens.ts（swiperDotActive） */
+$swiper-dot-active: #f0cb78;
 
 $tag-heritage-bg: #fdf0ed;
 $tag-heritage-text: #c94d4d;

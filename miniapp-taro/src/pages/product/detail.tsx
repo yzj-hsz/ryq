@@ -14,6 +14,7 @@ import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
 import Skeleton from '@/components/Skeleton'
 import chevronLeft from '@/assets/icons/chevron-left.png'
+import { COLORS } from '@/styles/tokens'
 import './detail.scss'
 
 export default function ProductDetailPage() {
@@ -89,7 +90,7 @@ export default function ProductDetailPage() {
       </View>
       <ScrollView scrollY className='scroll'>
         {gallery.length > 0 && (
-          <Swiper className='gallery' circular indicatorDots indicatorColor='rgba(255,255,255,0.4)' indicatorActiveColor='#e8c068'>
+          <Swiper className='gallery' circular indicatorDots indicatorColor='rgba(255,255,255,0.4)' indicatorActiveColor={COLORS.swiperDotActive}>
             {gallery.map((item, index) => (
               <SwiperItem key={index}>
                 <Image className='g-img' src={formatUrl(item.url)} mode='aspectFill' lazyLoad />
