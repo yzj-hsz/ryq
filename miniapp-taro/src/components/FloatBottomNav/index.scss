@@ -24,10 +24,35 @@
   padding: 12px 0 8px;
 }
 
+.nav-icon-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-full;
+  transition: transform 0.2s ease;
+}
+
+/* 选中印章圆点：琥珀微光衬底，呼应启动印章意象 */
+.nav-item.active .nav-icon-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: $radius-full;
+  background: rgba(240, 203, 120, 0.16);
+}
+
 .nav-icon {
-  font-size: 34px;
-  line-height: 1.2;
-  opacity: 0.55;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  z-index: 1;
+}
+
+.nav-item.active .nav-icon-wrap {
+  transform: translateY(-4px) scale(1.06);
 }
 
 .nav-label {
