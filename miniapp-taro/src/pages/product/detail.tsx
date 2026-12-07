@@ -13,6 +13,7 @@ import type { ProductDetail } from '@/api/types'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
 import Skeleton from '@/components/Skeleton'
+import chevronLeft from '@/assets/icons/chevron-left.png'
 import './detail.scss'
 
 export default function ProductDetailPage() {
@@ -77,15 +78,21 @@ export default function ProductDetailPage() {
 
   return (
     <View className='page' style={{ paddingTop: `${statusPad}px` }}>
-      <View className='top-bar'>
-        <Text className='back' onClick={() => navigateBackOrRelaunch()}>返回</Text>
+      {/* 浮动玻璃返回钮：覆盖在图集上层，44px 级命中区 */}
+      <View
+        className='back-fab tap-feedback'
+        hoverClass='pressed'
+        style={{ top: `${statusPad + 12}px` }}
+        onClick={() => navigateBackOrRelaunch()}
+      >
+        <Image className='back-fab-icon' src={chevronLeft} />
       </View>
       <ScrollView scrollY className='scroll'>
         {gallery.length > 0 && (
           <Swiper className='gallery' circular indicatorDots indicatorColor='rgba(255,255,255,0.4)' indicatorActiveColor='#e8c068'>
             {gallery.map((item, index) => (
               <SwiperItem key={index}>
-                <Image className='g-img' src={formatUrl(item.url)} mode='aspectFill' />
+                <Image className='g-img' src={formatUrl(item.url)} mode='aspectFill' lazyLoad />
               </SwiperItem>
             ))}
           </Swiper>

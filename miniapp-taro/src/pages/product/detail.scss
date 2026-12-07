@@ -1,19 +1,23 @@
 @use '@/styles/theme.scss' as *;
 
-.page { min-height: 100vh; background: linear-gradient(180deg, #f8f2eb, $app-bg 240px); display: flex; flex-direction: column; }
-.top-bar { padding: 16px 32px; }
-.back {
-  display: inline-flex;
-  align-items: center;
-  padding: 12px 24px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  font-size: 28px;
-  color: $app-text;
+.page { min-height: 100vh; background: linear-gradient(180deg, #f8f2eb, $app-bg 240px); display: flex; flex-direction: column; position: relative; }
+/* 浮动玻璃返回钮（覆盖图集上层） */
+.back-fab {
+  position: absolute;
+  left: 24px;
+  z-index: 20;
+  width: 88px;
+  height: 88px;
+  border-radius: $radius-full;
+  @include glass;
   box-shadow: $shadow-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.back-fab-icon { width: 44px; height: 44px; }
 .scroll { flex: 1; height: 0; }
-.gallery { height: 560px; }
+.gallery { height: 560px; background: $app-bg; }
 .g-img { width: 100%; height: 560px; }
 /* 图片下方收藏按钮 */
 .fav-row { display: flex; justify-content: flex-end; padding: 20px 32px 0; }

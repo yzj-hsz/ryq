@@ -29,7 +29,7 @@ export default function CultureDetailPage() {
     <View className='sub-page'>
       <Text className='back' onClick={() => navigateBackOrRelaunch()}>返回</Text>
       <ScrollView scrollY>
-        <Image className='cover' src={formatUrl(article.cover_url)} mode='aspectFill' />
+        <Image className='cover' src={formatUrl(article.cover_url)} mode='aspectFill' lazyLoad />
         <View className='body'>
           <Text className='title'>{article.title}</Text>
           <Text className='summary'>{article.summary}</Text>

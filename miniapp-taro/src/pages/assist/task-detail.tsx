@@ -78,7 +78,7 @@ export default function TaskDetailPage() {
       <Text className='back' onClick={() => navigateBackOrRelaunch('/pages/assist/tasks')}>返回</Text>
       <ScrollView scrollY className='detail-scroll'>
         <View className='detail-hero'>
-          <Image className='cover' src={formatUrl(String(task.cover_url || ''))} mode='aspectFill' />
+          <Image className='cover' src={formatUrl(String(task.cover_url || ''))} mode='aspectFill' lazyLoad />
           <View className='hero-fade' />
           <View className='hero-content'>
             <View className='detail-badges'>

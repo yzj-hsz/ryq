@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { View, Text, ScrollView, Button, Switch } from '@tarojs/components'
+import { View, Text, Image, ScrollView, Button, Switch } from '@tarojs/components'
+import chevronLeft from '@/assets/icons/chevron-left.png'
 import Taro, { useDidShow, useRouter } from '@tarojs/taro'
 import {
   fetchGiftBoxGoods,
@@ -537,7 +538,10 @@ export default function GiftboxCustomPage() {
   return (
     <View className='gift-page'>
       <View className='gift-topbar'>
-        <Text className='back active-scale' onClick={() => navigateBackOrRelaunch('/pages/index/index')}>返回</Text>
+        <View className='back tap-feedback' hoverClass='pressed' onClick={() => navigateBackOrRelaunch('/pages/index/index')}>
+          <Image className='back-chev' src={chevronLeft} />
+          <Text className='back-label'>返回</Text>
+        </View>
         <Text className='gift-title'>方形礼盒选配</Text>
         <Text className='gift-cap'>{cappedUsed}/{CAPACITY}格</Text>
       </View>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { View, Text, ScrollView, Button } from '@tarojs/components'
+import { View, Text, Image, ScrollView, Button } from '@tarojs/components'
+import chevronLeft from '@/assets/icons/chevron-left.png'
 import Taro, { useLoad, useRouter } from '@tarojs/taro'
 import { deleteMyGiftBox, fetchMyGiftBoxDetail } from '@/api/services'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
@@ -49,7 +50,10 @@ export default function SavedGiftBoxDetailPage() {
   return (
     <View className='saved-page' style={{ paddingTop: `${statusPad}px` }}>
       <View className='saved-topbar'>
-        <Text className='back active-scale' onClick={() => navigateBackOrRelaunch('/pages/giftbox/mine')}>返回</Text>
+        <View className='back tap-feedback' hoverClass='pressed' onClick={() => navigateBackOrRelaunch('/pages/giftbox/mine')}>
+          <Image className='back-chev' src={chevronLeft} />
+          <Text className='back-label'>返回</Text>
+        </View>
         <Text className='saved-title'>{item.box_name || '定制礼盒'}</Text>
         <Text className='saved-total'>¥{item.total_price}</Text>
       </View>

@@ -3,9 +3,12 @@
 .mine-page { min-height: 100vh; background: linear-gradient(180deg, #f8f2eb, $app-bg 240px); display: flex; flex-direction: column; }
 .mine-topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; }
 .back {
-  padding: 12px 24px; border-radius: 999px; background: rgba(255, 255, 255, 0.82);
+  display: flex; align-items: center; gap: 6px;
+  padding: 14px 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.82);
   font-size: 28px; color: $app-text; box-shadow: $shadow-md;
 }
+.back-chev { width: 32px; height: 32px; }
+.back-label { color: $app-text; }
 .mine-title { font-size: 34px; font-weight: 800; color: $app-text; }
 .new-btn { font-size: 26px; color: $app-primary; padding: 8px 16px; }
 .mine-list { flex: 1; height: 0; padding: 8px 32px 0; }

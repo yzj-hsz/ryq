@@ -29,7 +29,7 @@ export default function ExperienceDetailPage() {
     <View className='exp-detail-page'>
       <Text className='exp-detail-back' onClick={() => navigateBackOrRelaunch()}>返回</Text>
       <ScrollView scrollY className='exp-detail-scroll'>
-        <Image className='exp-detail-cover' src={formatUrl(String(data.cover_url || ''))} mode='aspectFill' />
+        <Image className='exp-detail-cover' src={formatUrl(String(data.cover_url || ''))} mode='aspectFill' lazyLoad />
         <View className='exp-detail-body'>
           <Text className='exp-detail-title'>{String(data.name || '')}</Text>
           <Text className='exp-detail-meta'>地点：{String(data.location || '')} · 时长：{String(data.duration_note || '')}</Text>

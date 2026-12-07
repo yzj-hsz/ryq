@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { View, Text, ScrollView } from '@tarojs/components'
+import { View, Text, Image, ScrollView } from '@tarojs/components'
+import chevronLeft from '@/assets/icons/chevron-left.png'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { deleteMyGiftBox, fetchMyGiftBoxes } from '@/api/services'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
@@ -45,7 +46,10 @@ export default function MyGiftBoxPage() {
   return (
     <View className='mine-page'>
       <View className='mine-topbar'>
-        <Text className='back active-scale' onClick={() => navigateBackOrRelaunch('/pages/index/index')}>返回</Text>
+        <View className='back tap-feedback' hoverClass='pressed' onClick={() => navigateBackOrRelaunch('/pages/index/index')}>
+          <Image className='back-chev' src={chevronLeft} />
+          <Text className='back-label'>返回</Text>
+        </View>
         <Text className='mine-title'>我的礼盒</Text>
         <Text
           className='new-btn'

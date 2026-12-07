@@ -72,12 +72,21 @@ def draw_profile(d, c):
     arc(d, [44, 104, 148, 200], 180, 360, c)  # 肩弧
 
 
+def draw_chevron_left(d, c):
+    polyline(d, [(108, 56), (64, 96), (108, 136)], c)
+
+
 ICONS = {
     'home': draw_home,
     'craft': draw_craft,
     'play': draw_play,
     'know': draw_know,
     'profile': draw_profile,
+}
+
+# 单色特殊图标：{文件名: (绘制函数, 颜色)}
+SPECIAL = {
+    'chevron-left': (draw_chevron_left, (51, 33, 23, 255)),  # $app-text
 }
 
 
@@ -91,6 +100,14 @@ def main():
             path = os.path.join(OUT_DIR, f'{name}-{suffix}.png')
             img.save(path)
             print('生成', path)
+
+    for name, (fn, color) in SPECIAL.items():
+        img = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        fn(d, color)
+        path = os.path.join(OUT_DIR, f'{name}.png')
+        img.save(path)
+        print('生成', path)
 
 
 if __name__ == '__main__':
