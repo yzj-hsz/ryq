@@ -17,7 +17,7 @@ export default function SavedGiftBoxDetailPage() {
   const [item, setItem] = useState<SavedGiftBox | null>(null)
 
   useLoad(() => {
-    setStatusPad(Taro.getSystemInfoSync().statusBarHeight || 20)
+    setStatusPad(Taro.getWindowInfo().statusBarHeight || 20)
     const id = Number(router.params.id)
     if (!id) return
     fetchMyGiftBoxDetail(id)

@@ -24,7 +24,7 @@ export default function ProductDetailPage() {
   const [favLoading, setFavLoading] = useState(false)
 
   useLoad(() => {
-    setStatusPad(Taro.getSystemInfoSync().statusBarHeight || 20)
+    setStatusPad(Taro.getWindowInfo().statusBarHeight || 20)
     const id = Number(router.params.id)
     if (!id) return
     void postAnalyticsEvent({

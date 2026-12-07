@@ -68,7 +68,7 @@ export default function ColorCardPage() {
       page_path: '/pages/tools/color-card',
     }).catch(() => {})
     try {
-      const sys = Taro.getSystemInfoSync()
+      const sys = Taro.getWindowInfo()
       setStatusPad(sys.statusBarHeight || 20)
     } catch {
       setStatusPad(24)
