@@ -3,6 +3,7 @@ import { View, Text, ScrollView } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { deleteMyGiftBox, fetchMyGiftBoxes } from '@/api/services'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
+import Skeleton from '@/components/Skeleton'
 import type { SavedGiftBox } from '@/api/services'
 import './mine.scss'
 
@@ -54,7 +55,7 @@ export default function MyGiftBoxPage() {
         </Text>
       </View>
       <ScrollView scrollY className='mine-list'>
-        {loading && <Text className='mine-hint'>加载中...</Text>}
+        {loading && <Skeleton type='card-grid' />}
         {!loading && items.length === 0 && (
           <Text className='mine-hint'>还没有保存的礼盒，去选配一个吧</Text>
         )}

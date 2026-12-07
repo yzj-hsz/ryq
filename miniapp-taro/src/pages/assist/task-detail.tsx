@@ -3,6 +3,7 @@ import { View, Text, Image, ScrollView, Button } from '@tarojs/components'
 import Taro, { useLoad, useRouter } from '@tarojs/taro'
 import { fetchTaskDetail, postAcceptTask } from '@/api/services'
 import { fetchMe, type AuthUser } from '@/api/auth'
+import Skeleton from '@/components/Skeleton'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
 import './task-detail.scss'
@@ -61,7 +62,7 @@ export default function TaskDetailPage() {
   if (!task) {
     return (
       <View className='sub-page'>
-        <Text>加载中...</Text>
+        <Skeleton type='detail' />
       </View>
     )
   }

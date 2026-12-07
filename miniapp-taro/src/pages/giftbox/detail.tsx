@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Button } from '@tarojs/components'
 import Taro, { useLoad, useRouter } from '@tarojs/taro'
 import { deleteMyGiftBox, fetchMyGiftBoxDetail } from '@/api/services'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
+import Skeleton from '@/components/Skeleton'
 import type { SavedGiftBox } from '@/api/services'
 import './detail.scss'
 
@@ -39,7 +40,7 @@ export default function SavedGiftBoxDetailPage() {
   if (!item) {
     return (
       <View className='saved-page'>
-        <Text>加载中...</Text>
+        <Skeleton type='detail' />
       </View>
     )
   }

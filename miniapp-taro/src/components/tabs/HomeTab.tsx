@@ -5,6 +5,7 @@ import { fetchHome } from '@/api/services'
 import { fetchMe } from '@/api/auth'
 import type { HomePayload } from '@/api/types'
 import { formatUrl } from '@/utils/url'
+import Skeleton from '@/components/Skeleton'
 import './HomeTab.scss'
 
 interface Props {
@@ -215,7 +216,7 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
         </View>
         <View className='intro-content'>
           {loading && !loaded ? (
-            <View className='loading-box'><Text>加载中...</Text></View>
+            <Skeleton type='carousel' />
           ) : loadError && !loaded ? (
             <View className='loading-box' onClick={() => loadData(true)}><Text>加载失败，点击重试</Text></View>
           ) : introTab === 'video' ? (
@@ -267,6 +268,7 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
       </View>
 
       <View className='section-title animate-slide-up' style={{ animationDelay: '0.2s' }}><Text className='t'>精选推荐</Text></View>
+      {loading && !loaded && data.banners.length === 0 && <Skeleton type='card-grid' />}
       {data.banners.length > 0 && (
         <View className='banner-grid animate-slide-up' style={{ animationDelay: '0.2s' }}>
           {data.banners.map((banner) => (

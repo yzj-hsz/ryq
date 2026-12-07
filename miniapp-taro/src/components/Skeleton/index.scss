@@ -1,0 +1,101 @@
+@use '@/styles/theme.scss' as *;
+
+/* ---------- 骨架屏基件 ---------- */
+
+.sk-shimmer {
+  background: linear-gradient(
+    100deg,
+    rgba(196, 128, 68, 0.1) 40%,
+    rgba(196, 128, 68, 0.22) 50%,
+    rgba(196, 128, 68, 0.1) 60%
+  );
+  background-size: 200% 100%;
+  animation: skShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.sk-line {
+  height: 22px;
+  border-radius: $radius-full;
+}
+
+.sk-w40 { width: 40%; }
+.sk-w50 { width: 50%; }
+.sk-w60 { width: 60%; }
+.sk-w80 { width: 80%; }
+.sk-w90 { width: 90%; }
+
+/* ---------- 轮播区 ---------- */
+
+.sk-carousel {
+  padding: 24px 32px;
+}
+
+.sk-banner {
+  height: 340px;
+  border-radius: $radius-lg;
+}
+
+.sk-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 0 4px;
+}
+
+.sk-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: $radius-full;
+  background: rgba(196, 128, 68, 0.18);
+}
+
+/* ---------- 双列卡片 ---------- */
+
+.sk-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 0 32px;
+}
+
+.sk-card {
+  width: calc(50% - 12px);
+  background: $app-surface;
+  border-radius: $radius-md;
+  padding: 20px;
+  border: 2px solid $app-border;
+  box-sizing: border-box;
+}
+
+.sk-thumb {
+  height: 220px;
+  border-radius: $radius-sm;
+  margin-bottom: 20px;
+}
+
+.sk-card .sk-line {
+  margin-bottom: 14px;
+}
+
+.sk-card .sk-line:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- 详情页 ---------- */
+
+.sk-hero {
+  height: 480px;
+  border-radius: 0 0 $radius-lg $radius-lg;
+}
+
+.sk-detail-pad {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

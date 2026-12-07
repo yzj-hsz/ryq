@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { View, Text, Image, ScrollView, RichText } from '@tarojs/components'
 import Taro, { useLoad, useRouter } from '@tarojs/taro'
 import { fetchCultureArticleDetail } from '@/api/services'
+import Skeleton from '@/components/Skeleton'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
 import './detail.scss'
@@ -19,7 +20,7 @@ export default function CultureDetailPage() {
   if (!article) {
     return (
       <View className='sub-page'>
-        <Text>加载中...</Text>
+        <Skeleton type='detail' />
       </View>
     )
   }

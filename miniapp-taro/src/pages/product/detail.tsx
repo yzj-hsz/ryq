@@ -12,6 +12,7 @@ import {
 import type { ProductDetail } from '@/api/types'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
+import Skeleton from '@/components/Skeleton'
 import './detail.scss'
 
 export default function ProductDetailPage() {
@@ -69,7 +70,7 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <View className='page'>
-        <Text>加载中...</Text>
+        <Skeleton type='detail' />
       </View>
     )
   }
