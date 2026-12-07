@@ -1,6 +1,6 @@
 import Taro from '@tarojs/taro'
 import { API_BASE } from '@/config'
-import { getAdminToken, getToken } from '@/utils/auth'
+import { clearAdminToken, clearToken, getAdminToken, getToken } from '@/utils/auth'
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 type TokenType = 'user' | 'admin'
@@ -35,12 +35,23 @@ export function request<T>(
   return Taro.request({
     url,
     method,
-    timeout: 60000,
+    timeout: 30000,
     data: method !== 'GET' ? data : undefined,
     header: headers,
   }).then((res) => {
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return res.data as T
+    }
+    // token 失效统一处理：清除本地凭证并抛出可识别错误，避免各页面重复判断
+    if (res.statusCode === 401) {
+      if (options?.tokenType === 'admin') {
+        clearAdminToken()
+      } else {
+        clearToken()
+      }
+      const err = new Error('登录已过期，请重新登录')
+      err.name = 'AuthExpiredError'
+      throw err
     }
     console.error(`API Error [${method}] ${url}:`, res.statusCode, res.data)
     throw new Error(extractErrorMessage(res.data, res.statusCode))

@@ -32,10 +32,10 @@ from .models import (
     UserFootprint,
     UserGiftBox,
     UserTask,
-    MiniappUser,
     db,
 )
-from .routes_auth import require_admin_token, require_user_token
+from .routes_auth import _user_payload, require_admin_token, require_user_token
+from .rate_limit import check_rate_limit, client_ip
 from .time_utils import utc_now
 from .upload_security import (
     USER_UPLOAD_POLICY,
@@ -47,15 +47,24 @@ bp = Blueprint("api", __name__)
 TASK_TEMP_COVER = "/static/uploads/task_teadye_cover.jpg"
 TASK_TEMP_REFERENCE = "/static/uploads/task_teadye_detail.jpg"
 
+DEFAULT_PAGE_SIZE = 20
+MAX_PAGE_SIZE = 100
 
-def _user_payload(user: MiniappUser) -> dict:
+
+def _pagination_args(default_page_size: int = DEFAULT_PAGE_SIZE, max_page_size: int = MAX_PAGE_SIZE):
+    """解析分页参数：page 从 1 开始，page_size 限制上限。"""
+    page = max(request.args.get("page", 1, type=int) or 1, 1)
+    page_size = request.args.get("page_size", default_page_size, type=int) or default_page_size
+    page_size = min(max(page_size, 1), max_page_size)
+    return page, page_size
+
+
+def _pagination_meta(total: int, page: int, page_size: int) -> dict:
     return {
-        "id": user.id,
-        "username": user.username,
-        "avatar_url": user.avatar_url,
-        "email": user.email,
-        "role": user.role,
-        "created_at": user.created_at.isoformat() if user.created_at else None,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": (total + page_size - 1) // page_size,
     }
 
 
@@ -164,19 +173,23 @@ def color_options():
     dims = (
         ColorCardDimension.query.order_by(ColorCardDimension.sort_order).all()
     )
+    # 一次性查出全部选项，按维度分组，避免 N+1 查询
+    all_options = (
+        ColorCardOption.query.order_by(ColorCardOption.sort_order).all()
+    )
+    options_by_dim: dict[int, list[ColorCardOption]] = {}
+    for o in all_options:
+        options_by_dim.setdefault(o.dimension_id, []).append(o)
+
     result = []
     for d in dims:
-        opts = (
-            ColorCardOption.query.filter_by(dimension_id=d.id)
-            .order_by(ColorCardOption.sort_order)
-            .all()
-        )
         result.append(
             {
                 "code": d.code,
                 "name": d.name,
                 "options": [
-                    {"id": o.id, "dimension_code": d.code, "name": o.name} for o in opts
+                    {"id": o.id, "dimension_code": d.code, "name": o.name}
+                    for o in options_by_dim.get(d.id, [])
                 ],
             }
         )
@@ -378,7 +391,13 @@ def analytics():
     event_type = body.get("event_type")
     if not event_type:
         return jsonify({"error": "event_type_required"}), 400
-    
+
+    # 防刷：同身份（登录用户或 IP）每分钟最多 60 条埋点
+    identity = f"u{user.id}" if user_id else f"ip:{client_ip()}"
+    ok, _ = check_rate_limit(f"analytics:{identity}", 60, 60)
+    if not ok:
+        return jsonify({"error": "rate_limited", "message": "事件上报过于频繁"}), 429
+
     event = AnalyticsEvent(
         user_id=user_id,
         event_type=event_type,
@@ -541,8 +560,16 @@ def update_me():
 def get_diy_records():
     user, err = require_user_token()
     if err: return err
-    
-    records = UserDiyRecord.query.filter_by(user_id=user.id).order_by(UserDiyRecord.created_at.desc()).all()
+
+    page, page_size = _pagination_args()
+    q = UserDiyRecord.query.filter_by(user_id=user.id)
+    total = q.count()
+    records = (
+        q.order_by(UserDiyRecord.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
     return jsonify({
         "items": [
             {
@@ -554,7 +581,8 @@ def get_diy_records():
                 "title": r.title,
                 "created_at": r.created_at.isoformat()
             } for r in records
-        ]
+        ],
+        **_pagination_meta(total, page, page_size),
     })
 
 
@@ -597,8 +625,15 @@ def get_favorites():
     q = UserFavorite.query.filter_by(user_id=user.id)
     if target_type:
         q = q.filter_by(target_type=target_type)
-        
-    favs = q.order_by(UserFavorite.created_at.desc()).all()
+
+    page, page_size = _pagination_args()
+    total = q.count()
+    favs = (
+        q.order_by(UserFavorite.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
     return jsonify({
         "items": [
             {
@@ -607,7 +642,8 @@ def get_favorites():
                 "target_id": f.target_id,
                 "created_at": f.created_at.isoformat()
             } for f in favs
-        ]
+        ],
+        **_pagination_meta(total, page, page_size),
     })
 
 
@@ -676,13 +712,13 @@ def _gift_box_dict(b: GiftBox) -> dict:
     }
 
 
-def _gift_box_goods_dict(g: GiftBoxGoods) -> dict:
+def _gift_box_goods_dict(g: GiftBoxGoods, product_map: dict[int, Product] | None = None) -> dict:
     # 关联商品介绍：有 product_id 则带出商品摘要/封面，前端可展示“介绍”并跳转商品详情
     product_summary = ""
     product_cover = ""
     product_name = ""
     if g.product_id:
-        p = Product.query.get(g.product_id)
+        p = (product_map or {}).get(g.product_id) or Product.query.get(g.product_id)
         if p:
             product_summary = p.summary or ""
             product_cover = p.cover_url or ""
@@ -751,7 +787,14 @@ def giftbox_list():
 @bp.get("/giftbox-goods")
 def giftbox_goods_list():
     goods = GiftBoxGoods.query.filter_by(is_active=True).order_by(GiftBoxGoods.sort_order).all()
-    return jsonify({"items": [_gift_box_goods_dict(g) for g in goods]})
+    # 一次性查出关联商品，避免逐条 N+1 查询
+    product_ids = {g.product_id for g in goods if g.product_id}
+    product_map = {}
+    if product_ids:
+        product_map = {
+            p.id: p for p in Product.query.filter(Product.id.in_(product_ids)).all()
+        }
+    return jsonify({"items": [_gift_box_goods_dict(g, product_map) for g in goods]})
 
 
 @bp.post("/me/giftboxes")
@@ -832,8 +875,16 @@ def save_user_giftbox():
 def my_giftboxes():
     user, err = require_user_token()
     if err: return err
-    rows = UserGiftBox.query.filter_by(user_id=user.id).order_by(UserGiftBox.created_at.desc()).all()
-    return jsonify({"items": [_user_gift_box_dict(r) for r in rows]})
+    page, page_size = _pagination_args()
+    q = UserGiftBox.query.filter_by(user_id=user.id)
+    total = q.count()
+    rows = (
+        q.order_by(UserGiftBox.created_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    return jsonify({"items": [_user_gift_box_dict(r) for r in rows], **_pagination_meta(total, page, page_size)})
 
 
 @bp.get("/me/giftboxes/<int:gid>")
@@ -929,8 +980,16 @@ def submit_task_work(tid: int):
 def get_my_tasks():
     user, err = require_user_token()
     if err: return err
-    
-    tasks = UserTask.query.filter_by(user_id=user.id).order_by(UserTask.accepted_at.desc()).all()
+
+    page, page_size = _pagination_args()
+    q = UserTask.query.filter_by(user_id=user.id)
+    total = q.count()
+    tasks = (
+        q.order_by(UserTask.accepted_at.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
     return jsonify({
         "items": [
             {
@@ -945,7 +1004,8 @@ def get_my_tasks():
                 "submitted_at": ut.submitted_at.isoformat() if ut.submitted_at else None,
                 "completed_at": ut.completed_at.isoformat() if ut.completed_at else None,
             } for ut in tasks
-        ]
+        ],
+        **_pagination_meta(total, page, page_size),
     })
 
 

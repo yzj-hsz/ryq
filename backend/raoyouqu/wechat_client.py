@@ -2,13 +2,18 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import tempfile
 import time
+from pathlib import Path
 from typing import Any
 
 import requests
 
-_token_cache: dict[str, Any] = {"access_token": "", "expires_at": 0.0}
+# access_token 缓存：多进程部署（gunicorn 多 worker）下进程内存不共享，
+# 各进程各自刷新 token 会导致微信侧 token 互相失效，因此使用文件缓存。
+_TOKEN_CACHE_FILE = Path(__file__).resolve().parent.parent / ".wx_access_token.json"
 
 
 def _appid_secret() -> tuple[str | None, str | None]:
@@ -58,6 +63,29 @@ def jscode2session(js_code: str) -> dict[str, Any]:
     }
 
 
+def _read_cached_token(now: float) -> str | None:
+    try:
+        data = json.loads(_TOKEN_CACHE_FILE.read_text("utf-8"))
+        token = data.get("access_token") or ""
+        expires_at = float(data.get("expires_at") or 0)
+        if token and now < expires_at - 120:
+            return token
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _write_cached_token(token: str, expires_at: float) -> None:
+    """原子写入缓存文件（tempfile + os.replace），避免多进程读写到一半的文件。"""
+    try:
+        fd, tmp_path = tempfile.mkstemp(dir=str(_TOKEN_CACHE_FILE.parent), suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump({"access_token": token, "expires_at": expires_at}, f)
+        os.replace(tmp_path, _TOKEN_CACHE_FILE)
+    except OSError:
+        pass
+
+
 def get_client_credential_access_token() -> str | None:
     appid, secret = _appid_secret()
     if not appid or not secret:
@@ -65,8 +93,9 @@ def get_client_credential_access_token() -> str | None:
             return "dev_access_token"
         return None
     now = time.time()
-    if _token_cache["access_token"] and now < _token_cache["expires_at"] - 120:
-        return _token_cache["access_token"]
+    cached = _read_cached_token(now)
+    if cached:
+        return cached
     r = requests.get(
         "https://api.weixin.qq.com/cgi-bin/token",
         params={
@@ -82,8 +111,7 @@ def get_client_credential_access_token() -> str | None:
     token = data.get("access_token")
     expires = int(data.get("expires_in", 7200))
     if token:
-        _token_cache["access_token"] = token
-        _token_cache["expires_at"] = now + expires
+        _write_cached_token(token, now + expires)
     return token
 
 

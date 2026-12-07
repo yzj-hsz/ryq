@@ -133,7 +133,7 @@ py -3 -m flask --app run.py db upgrade
 当前仓库最新迁移版本为：
 
 ```text
-c3d4e5f6a7b8
+b5e6f7a8c9d0
 ```
 
 ### 4. 启动后端

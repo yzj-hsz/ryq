@@ -40,3 +40,6 @@ img/
 原型图html版/
 apifox.json
 1
+
+# 微信 access_token 文件缓存
+backend/.wx_access_token.json

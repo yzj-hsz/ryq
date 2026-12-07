@@ -13,6 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .admin_account_sync import ensure_admin_account
 from .auth_tokens import create_token, decode_token
 from .email_client import get_email_client
+from .rate_limit import check_rate_limit, client_ip, peek_count, reset_limit
 from .models import (
     AdminUser,
     EmailVerificationCode,
@@ -319,6 +320,10 @@ def auth_send_code():
     if not _valid_email(email):
         return _email_invalid_response()
 
+    limit_resp = _check_send_code_limit(email)
+    if limit_resp:
+        return limit_resp
+
     code = f"{random.randint(100000, 999999)}"
     client = get_email_client()
     if not client.send_code(email, code):
@@ -326,6 +331,22 @@ def auth_send_code():
 
     _save_email_code(email, code)
     return jsonify({"ok": True, "msg": "验证码已发送至邮箱"})
+
+
+def _check_send_code_limit(email: str):
+    """验证码发送防刷：同邮箱 60s 冷却、单日 10 封；单 IP 单日 20 封。"""
+    ok_cooldown, retry_after = check_rate_limit(f"send-code:email:{email}", 1, 60)
+    if not ok_cooldown:
+        return jsonify(
+            {"error": "rate_limited", "message": f"发送过于频繁，请 {int(retry_after) + 1} 秒后再试"}
+        ), 429, {"Retry-After": str(int(retry_after) + 1)}
+    ok_daily, _ = check_rate_limit(f"send-code:email-daily:{email}", 10, 86400)
+    if not ok_daily:
+        return jsonify({"error": "rate_limited", "message": "该邮箱今日验证码发送次数已达上限"}), 429
+    ok_ip, _ = check_rate_limit(f"send-code:ip:{client_ip()}", 20, 86400)
+    if not ok_ip:
+        return jsonify({"error": "rate_limited", "message": "当前网络验证码发送次数已达上限"}), 429
+    return None
 
 
 @auth_bp.post("/auth/email-login")
@@ -345,8 +366,14 @@ def auth_email_login():
     if not code:
         return _code_required_response()
 
+    # 验证码暴力枚举防护：同邮箱 10 分钟内失败 5 次则锁定，成功后清除计数
+    fail_key = f"email-login:fail:{email}"
+    if peek_count(fail_key, 600) >= 5:
+        return jsonify({"error": "rate_limited", "message": "验证码失败次数过多，请 10 分钟后再试"}), 429
+
     code_row, verify_err = _validate_email_code(email, code)
     if verify_err:
+        check_rate_limit(fail_key, 5, 600)
         return verify_err
 
     role_token_row, role_token_err = _validate_role_token(role_token)
@@ -391,6 +418,7 @@ def auth_email_login():
 
     _consume_email_code(code_row)
     db.session.commit()
+    reset_limit(f"email-login:fail:{email}")
     token = create_token(user.id, "user", _jwt_secret())
     return jsonify({"token": token, "user": _user_payload(user)})
 
@@ -423,12 +451,19 @@ def admin_login():
     if not username or not password:
         return jsonify({"error": "username_password_required"}), 400
 
+    # 防暴力破解：同用户名+IP 15 分钟内失败 5 次则锁定
+    fail_key = f"admin-login:fail:{username}:{client_ip()}"
+    if peek_count(fail_key, 900) >= 5:
+        return jsonify({"error": "rate_limited", "message": "失败次数过多，请稍后再试"}), 429
+
     # 1. 先查 AdminUser 表
     admin = AdminUser.query.filter_by(username=username).first()
     if admin:
         if not check_password_hash(admin.password_hash, password):
+            check_rate_limit(fail_key, 5, 900)
             return jsonify({"error": "invalid_credentials"}), 401
-        
+
+        reset_limit(fail_key)
         admin.last_login_at = utc_now()
         db.session.commit()
         token = create_token(admin.id, "admin", _jwt_secret(), days=1)
@@ -442,4 +477,5 @@ def admin_login():
             },
         })
 
+    check_rate_limit(fail_key, 5, 900)
     return jsonify({"error": "invalid_credentials"}), 401

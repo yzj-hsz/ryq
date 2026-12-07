@@ -307,8 +307,8 @@ class UserTask(db.Model):
     """用户接取的任务记录"""
     __tablename__ = "user_task"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False)
-    task_id = db.Column(db.Integer, db.ForeignKey("task_showcase.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False, index=True)
+    task_id = db.Column(db.Integer, db.ForeignKey("task_showcase.id"), nullable=False, index=True)
     
     # 状态: accepted(已接取), submitted(已提交作品), completed(管理员确认完成)
     status = db.Column(db.String(32), default="accepted")
@@ -330,7 +330,7 @@ class UserDiyRecord(db.Model):
     """用户 DIY 记录"""
     __tablename__ = "user_diy_record"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False, index=True)
     source_type = db.Column(db.String(32), nullable=False) # 'color_card', 'experience'
     source_id = db.Column(db.Integer) # 体验ID，色卡可空
     payload_json = db.Column(db.Text) # 四维 option_id 或选项文案快照
@@ -389,7 +389,7 @@ class UserGiftBox(db.Model):
     """用户保存的礼盒：快照式保存形状、商品、摆放与预计价格"""
     __tablename__ = "user_gift_box"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False, index=True)
     gift_box_id = db.Column(db.Integer, db.ForeignKey("gift_box.id"))
     box_name = db.Column(db.String(128))
     box_type = db.Column(db.String(32))
@@ -405,7 +405,7 @@ class UserFootprint(db.Model):
     """用户浏览足迹"""
     __tablename__ = "user_footprint"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), nullable=False, index=True)
     target_type = db.Column(db.String(32), nullable=False)
     target_id = db.Column(db.Integer, nullable=False)
     visited_at = db.Column(db.DateTime, default=utc_now)
@@ -417,13 +417,16 @@ class AnalyticsEvent(db.Model):
     """埋点原始事件"""
     __tablename__ = "analytics_event"
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"))
+    user_id = db.Column(db.Integer, db.ForeignKey("miniapp_user.id"), index=True)
     event_type = db.Column(db.String(64), nullable=False) # 'page_view', 'want_click', etc.
     page_path = db.Column(db.String(256))
     target_type = db.Column(db.String(32))
     target_id = db.Column(db.Integer)
     meta_json = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=utc_now)
+    created_at = db.Column(db.DateTime, default=utc_now, index=True)
+    __table_args__ = (
+        db.Index("ix_analytics_event_type_created", "event_type", "created_at"),
+    )
     
     user = db.relationship("MiniappUser", backref=db.backref("analytics_events", cascade="all, delete-orphan"))
 

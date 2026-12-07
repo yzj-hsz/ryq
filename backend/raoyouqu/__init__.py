@@ -41,6 +41,17 @@ def _warn_if_migrations_pending(backend_dir: Path) -> None:
         print(f"Database migration status check failed: {exc}")
 
 
+def _cors_origins():
+    """默认放开（项目为纯 token 鉴权、无 Cookie，CSRF 风险低）。
+
+    生产环境建议通过 CORS_ORIGINS 环境变量配置逗号分隔的来源列表进行收紧。
+    """
+    raw = os.environ.get("CORS_ORIGINS")
+    if raw is not None:
+        return [origin.strip() for origin in raw.split(",") if origin.strip()]
+    return "*"
+
+
 def create_app() -> Flask:
     app = Flask(__name__)
     backend_dir = Path(__file__).resolve().parent.parent
@@ -80,7 +91,7 @@ def create_app() -> Flask:
     # 确保上传目录存在
     app.config["UPLOAD_FOLDER"].mkdir(parents=True, exist_ok=True)
     
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    CORS(app, resources={r"/api/*": {"origins": _cors_origins()}})
     
     db.init_app(app)
     migrate = Migrate(app, db)
@@ -101,14 +112,17 @@ def create_app() -> Flask:
                 from sqlalchemy.engine.url import make_url
                 url = make_url(db_url)
                 dbname = url.database
-                
+                # 标识符安全校验：只允许字母数字下划线，防止拼接到 DDL
+                if not dbname or not dbname.isidentifier():
+                    raise ValueError(f"Illegal database name: {dbname!r}")
+
                 # 连接到没有数据库名的服务器
                 server_url = f"mysql+pymysql://{url.username}:{url.password}@{url.host}:{url.port or 3306}"
                 engine = create_engine(server_url)
                 with engine.connect() as conn:
                     # 关闭自动提交模式以执行 DDL
                     from sqlalchemy import text
-                    conn.execute(text(f"CREATE DATABASE IF NOT EXISTS {dbname} CHARACTER SET utf8mb4"))
+                    conn.execute(text(f"CREATE DATABASE IF NOT EXISTS `{dbname}` CHARACTER SET utf8mb4"))
                     print(f"Database '{dbname}' checked/created.")
             except Exception as e:
                 print(f"Auto-create database failed: {e}. Please ensure database '{dbname}' exists.")
