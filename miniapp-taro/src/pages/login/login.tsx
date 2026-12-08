@@ -3,6 +3,7 @@ import { View, Text, Image, Button } from '@tarojs/components'
 import Taro, { useDidShow, useRouter } from '@tarojs/taro'
 import { postWechatLogin, fetchMe, postGuestLogin, type AuthUser } from '@/api/auth'
 import { clearToken, isAdminLoggedIn, isLoggedIn, setToken } from '@/utils/auth'
+import { successFeedback, failFeedback } from '@/utils/feedback'
 import './login.scss'
 
 const LOGO = '/assets/login-logo.jpg'
@@ -81,6 +82,7 @@ export default function LoginPage() {
       const res = await postWechatLogin(loginRes.code)
       setToken(res.token)
       setUser(res.user)
+      successFeedback()
       Taro.showToast({ title: '登录成功', icon: 'success' })
       const target = resolvePostLoginTarget()
       setTimeout(() => {
@@ -88,6 +90,7 @@ export default function LoginPage() {
       }, 600)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '登录失败'
+      failFeedback()
       Taro.showToast({ title: msg, icon: 'none' })
     } finally {
       setWxLoading(false)
@@ -104,6 +107,7 @@ export default function LoginPage() {
       const res = await postGuestLogin()
       setToken(res.token)
       setUser(res.user)
+      successFeedback()
       Taro.showToast({ title: '访客登录成功', icon: 'success' })
       const target = resolvePostLoginTarget()
       setTimeout(() => {
@@ -111,6 +115,7 @@ export default function LoginPage() {
       }, 600)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '登录失败'
+      failFeedback()
       Taro.showToast({ title: msg, icon: 'none' })
     } finally {
       Taro.hideLoading()

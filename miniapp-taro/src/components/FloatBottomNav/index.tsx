@@ -1,4 +1,5 @@
 import { View, Text, Image } from '@tarojs/components'
+import { tapFeedback } from '@/utils/feedback'
 import homeOff from '@/assets/icons/home-off.png'
 import homeOn from '@/assets/icons/home-on.png'
 import craftOff from '@/assets/icons/craft-off.png'
@@ -33,7 +34,10 @@ export default function FloatBottomNav({ current, onChange }: Props) {
         <View
           key={item.label}
           className={`nav-item ${current === idx ? 'active' : ''}`}
-          onClick={() => onChange(idx)}
+          onClick={() => {
+            if (idx !== current) tapFeedback()
+            onChange(idx)
+          }}
         >
           <View className='nav-icon-wrap'>
             <Image className='nav-icon' src={current === idx ? item.on : item.off} />

@@ -3,6 +3,7 @@ import { View, Text, Image, Button, Input } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import { postSendCode, postEmailLogin, postGuestLogin } from '@/api/auth'
 import { setToken } from '@/utils/auth'
+import { successFeedback, failFeedback } from '@/utils/feedback'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
 import './email-login.scss'
 
@@ -54,6 +55,7 @@ export default function EmailLoginPage() {
 
     try {
       await postSendCode(normalizedEmail)
+      successFeedback()
       Taro.showToast({ title: '验证码已发送至邮箱', icon: 'success' })
       setCountdown(60)
       if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
@@ -68,6 +70,7 @@ export default function EmailLoginPage() {
         })
       }, 1000)
     } catch (err: unknown) {
+      failFeedback()
       Taro.showToast({ title: err instanceof Error ? err.message : '发送失败', icon: 'none' })
     }
   }
@@ -104,6 +107,7 @@ export default function EmailLoginPage() {
         adminPassword.trim() || undefined
       )
       setToken(res.token)
+      successFeedback()
       Taro.showToast({
         title: isAdminRoleToken ? '管理员已开通' : '登录成功',
         icon: 'success',
@@ -113,6 +117,7 @@ export default function EmailLoginPage() {
         void Taro.reLaunch({ url: target })
       }, 600)
     } catch (err: unknown) {
+      failFeedback()
       Taro.showToast({ title: err instanceof Error ? err.message : '登录失败', icon: 'none' })
     } finally {
       setLoading(false)
@@ -124,12 +129,14 @@ export default function EmailLoginPage() {
     try {
       const res = await postGuestLogin()
       setToken(res.token)
+      successFeedback()
       Taro.showToast({ title: '访客登录成功', icon: 'success' })
       const target = resolvePostLoginTarget()
       setTimeout(() => {
         void Taro.reLaunch({ url: target })
       }, 600)
     } catch {
+      failFeedback()
       Taro.showToast({ title: '登录失败', icon: 'none' })
     } finally {
       Taro.hideLoading()

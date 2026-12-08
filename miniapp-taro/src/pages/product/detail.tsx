@@ -12,6 +12,7 @@ import {
 import type { ProductDetail } from '@/api/types'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
+import { tapFeedback, successFeedback, failFeedback } from '@/utils/feedback'
 import Skeleton from '@/components/Skeleton'
 import chevronLeft from '@/assets/icons/chevron-left.png'
 import { COLORS } from '@/styles/tokens'
@@ -54,15 +55,18 @@ export default function ProductDetailPage() {
       if (faved) {
         await removeFavorite('product', product.id)
         setFaved(false)
+        tapFeedback()
         Taro.showToast({ title: '已取消收藏', icon: 'none' })
       } else {
         await addFavorite('product', product.id)
         // 与原“我想要”行为一致：收藏成功同步上报埋点，后台统计不断流
         await postWantClick(product.id).catch(() => {})
         setFaved(true)
+        successFeedback()
         Taro.showToast({ title: '收藏成功', icon: 'none' })
       }
     } catch {
+      failFeedback()
       Taro.showToast({ title: faved ? '取消收藏失败，请稍后重试' : '收藏失败，请稍后重试', icon: 'none' })
     } finally {
       setFavLoading(false)
