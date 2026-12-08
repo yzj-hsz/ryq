@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import { fetchMyFavorites, fetchMyFootprints, type FavoriteItem } from '@/api/services'
@@ -82,7 +83,7 @@ export default function CollectionsPage() {
           <View
             key={item.id}
             className='col-card tap-feedback'
-            hoverClass='pressed'
+            hoverClass={pressHoverClass()}
             onClick={() => openItem(item)}
           >
             {item.cover_url ? (

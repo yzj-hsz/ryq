@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image, ScrollView, Input } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { fetchProducts } from '@/api/services'
@@ -178,7 +179,7 @@ export default function CultureTab({ active, initialCategory }: Props) {
                   </View>
                 )}
                 {filtered.map((item) => (
-                  <View key={item.id} className='wc-product tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/product/detail?id=${item.id}` })}>
+                  <View key={item.id} className='wc-product tap-feedback' hoverClass={pressHoverClass()} onClick={() => Taro.navigateTo({ url: `/pages/product/detail?id=${item.id}` })}>
                   <Image className='p-img' src={formatUrl(item.cover_url)} mode='aspectFill' lazyLoad />
                   <View className='p-info'>
                     <Text className='p-name'>{item.name}</Text>

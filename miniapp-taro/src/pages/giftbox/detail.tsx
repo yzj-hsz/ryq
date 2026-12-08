@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image, ScrollView, Button } from '@tarojs/components'
 import chevronLeft from '@/assets/icons/chevron-left.png'
 import Taro, { useLoad, useRouter } from '@tarojs/taro'
@@ -50,7 +51,7 @@ export default function SavedGiftBoxDetailPage() {
   return (
     <View className='saved-page' style={{ paddingTop: `${statusPad}px` }}>
       <View className='saved-topbar'>
-        <View className='back tap-feedback' hoverClass='pressed' onClick={() => navigateBackOrRelaunch('/pages/giftbox/mine')}>
+        <View className='back tap-feedback' hoverClass={pressHoverClass()} onClick={() => navigateBackOrRelaunch('/pages/giftbox/mine')}>
           <Image className='back-chev' src={chevronLeft} />
           <Text className='back-label'>返回</Text>
         </View>

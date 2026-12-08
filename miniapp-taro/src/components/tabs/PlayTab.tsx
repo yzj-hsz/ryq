@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image, ScrollView } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { fetchExperiences } from '@/api/services'
@@ -72,7 +73,7 @@ export default function PlayTab({ active }: Props) {
           </View>
         )}
         {items.map((item) => (
-          <View key={item.id} className='exp-card tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/experience/detail?id=${item.id}` })}>
+          <View key={item.id} className='exp-card tap-feedback' hoverClass={pressHoverClass()} onClick={() => Taro.navigateTo({ url: `/pages/experience/detail?id=${item.id}` })}>
             <View className='exp-img-wrap'>
               <Image className='exp-img' src={formatUrl(item.cover_url)} mode='aspectFill' lazyLoad />
               {item.badge && <View className='exp-badge' style={{ background: item.badge_color || '#b8763e' }}>{item.badge}</View>}

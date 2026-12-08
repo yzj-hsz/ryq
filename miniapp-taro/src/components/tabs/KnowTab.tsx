@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image, ScrollView } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { fetchCulturePromo, fetchCultureArticles } from '@/api/services'
@@ -92,7 +93,7 @@ export default function KnowTab({ active }: Props) {
             </View>
           )}
           {articles.map((article) => (
-            <View key={article.id} className='rz-card tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/culture/detail?id=${article.id}` })}>
+            <View key={article.id} className='rz-card tap-feedback' hoverClass={pressHoverClass()} onClick={() => Taro.navigateTo({ url: `/pages/culture/detail?id=${article.id}` })}>
               <View className='rz-img-wrap'>
                 <Image className='rz-img' src={formatUrl(article.cover_url)} mode='aspectFill' lazyLoad />
                 {article.list_no != null && <Text className='rz-num'>{article.list_no}</Text>}

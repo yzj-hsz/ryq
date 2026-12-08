@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image, ScrollView, Button, Switch } from '@tarojs/components'
 import chevronLeft from '@/assets/icons/chevron-left.png'
 import Taro, { useDidShow, useRouter } from '@tarojs/taro'
@@ -538,7 +539,7 @@ export default function GiftboxCustomPage() {
   return (
     <View className='gift-page'>
       <View className='gift-topbar'>
-        <View className='back tap-feedback' hoverClass='pressed' onClick={() => navigateBackOrRelaunch('/pages/index/index')}>
+        <View className='back tap-feedback' hoverClass={pressHoverClass()} onClick={() => navigateBackOrRelaunch('/pages/index/index')}>
           <Image className='back-chev' src={chevronLeft} />
           <Text className='back-label'>返回</Text>
         </View>

@@ -15,7 +15,7 @@ import type { ProductDetail } from '@/api/types'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
 import { isLoggedIn } from '@/utils/auth'
-import { tapFeedback, successFeedback, failFeedback } from '@/utils/feedback'
+import { tapFeedback, successFeedback, failFeedback, pressHoverClass } from '@/utils/feedback'
 import Skeleton from '@/components/Skeleton'
 import chevronLeft from '@/assets/icons/chevron-left.png'
 import { COLORS } from '@/styles/tokens'
@@ -110,7 +110,7 @@ export default function ProductDetailPage() {
       {/* 浮动玻璃返回钮：覆盖在图集上层，44px 级命中区 */}
       <View
         className='back-fab tap-feedback'
-        hoverClass='pressed'
+        hoverClass={pressHoverClass()}
         style={{ top: `${statusPad + 12}px` }}
         onClick={() => navigateBackOrRelaunch()}
       >
@@ -129,13 +129,13 @@ export default function ProductDetailPage() {
         <View className='fav-row'>
           <View
             className={`fav-btn tap-feedback ${faved ? 'on' : ''}`}
-            hoverClass='pressed'
+            hoverClass={pressHoverClass()}
             onClick={onToggleFav}
           >
             <Text className={`fav-heart ${faved ? 'on' : ''}`}>{faved ? '♥' : '♡'}</Text>
             <Text className='fav-label'>{faved ? '已收藏' : '收藏'}</Text>
           </View>
-          <View className='want-btn tap-feedback' hoverClass='pressed' onClick={onWant}>
+          <View className='want-btn tap-feedback' hoverClass={pressHoverClass()} onClick={onWant}>
             <Text className='want-label'>我想要</Text>
           </View>
         </View>

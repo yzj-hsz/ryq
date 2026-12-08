@@ -6,7 +6,7 @@ import { fetchMyDiyRecords, deleteDiyRecord, patchDiyRecord, uploadFile } from '
 import { clearToken, setToken } from '@/utils/auth'
 import EmptyState from '@/components/ui/EmptyState'
 import { getAssetUrl } from '@/api/admin'
-import { isSoundEnabled, setSoundEnabled, tapFeedback } from '@/utils/feedback'
+import { isSoundEnabled, setSoundEnabled, tapFeedback, pressHoverClass } from '@/utils/feedback'
 import './ProfileTab.scss'
 
 interface Props {
@@ -327,7 +327,7 @@ export default function ProfileTab({ active }: Props) {
               </View>
             )}
             {diyRecords.map((record, idx) => (
-              <View key={record.id} className='diy-card tap-feedback animate-slide-up' hoverClass='pressed' style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onPreviewDiy(record)}>
+              <View key={record.id} className='diy-card tap-feedback animate-slide-up' hoverClass={pressHoverClass()} style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onPreviewDiy(record)}>
                 <Image className='diy-cover' src={getAssetUrl(record.preview_image_url)} mode='aspectFill' lazyLoad />
                 <View className='diy-info'>
                   <Text className='diy-name'>{record.title || '未命名方案'}</Text>
