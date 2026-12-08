@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { View, Text, Image, Button, Input } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
 import { postSendCode, postEmailLogin, postGuestLogin } from '@/api/auth'
@@ -18,6 +18,14 @@ export default function EmailLoginPage() {
   const [confirmAdminPassword, setConfirmAdminPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [countdown, setCountdown] = useState(0)
+  /* 验证码倒计时定时器：存 ref 便于重复发送时清旧、卸载时清理（E-09） */
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
+    }
+  }, [])
 
   const router = useRouter()
   const resolvePostLoginTarget = () => {
@@ -48,10 +56,12 @@ export default function EmailLoginPage() {
       await postSendCode(normalizedEmail)
       Taro.showToast({ title: '验证码已发送至邮箱', icon: 'success' })
       setCountdown(60)
-      const timer = setInterval(() => {
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
+      countdownTimerRef.current = setInterval(() => {
         setCountdown((current) => {
           if (current <= 1) {
-            clearInterval(timer)
+            if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
+            countdownTimerRef.current = null
             return 0
           }
           return current - 1

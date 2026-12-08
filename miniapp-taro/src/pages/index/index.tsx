@@ -59,7 +59,6 @@ export default function IndexPage() {
           /* 尺寸不取节点 size（部分环境返回值与真实 CSS 尺寸不符，会导致 x/y 缩放不一致），
              固定用窗口尺寸：覆盖层 100vw×100vh 与窗口一致 */
           const win = Taro.getWindowInfo()
-          console.log('[splash] v5-20261207 启动', win.windowWidth, 'x', win.windowHeight, 'dpr', win.pixelRatio)
           ctrl = startSplash({
             canvas: info.node,
             cssWidth: win.windowWidth,
