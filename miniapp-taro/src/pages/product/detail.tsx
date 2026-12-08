@@ -5,13 +5,16 @@ import {
   addFavorite,
   fetchMyFavorites,
   fetchProductDetail,
+  fetchWantQrcode,
   postAnalyticsEvent,
+  postFootprint,
   postWantClick,
   removeFavorite,
 } from '@/api/services'
 import type { ProductDetail } from '@/api/types'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
+import { isLoggedIn } from '@/utils/auth'
 import { tapFeedback, successFeedback, failFeedback } from '@/utils/feedback'
 import Skeleton from '@/components/Skeleton'
 import chevronLeft from '@/assets/icons/chevron-left.png'
@@ -24,6 +27,8 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<ProductDetail | null>(null)
   const [faved, setFaved] = useState(false)
   const [favLoading, setFavLoading] = useState(false)
+  const [qrUrl, setQrUrl] = useState<string | null>(null)
+  const [qrLoading, setQrLoading] = useState(false)
 
   useLoad(() => {
     setStatusPad(Taro.getWindowInfo().statusBarHeight || 20)
@@ -36,6 +41,10 @@ export default function ProductDetailPage() {
       target_id: id,
     }).catch(() => {})
     fetchProductDetail(id).then(setProduct).catch(() => Taro.showToast({ title: '加载失败', icon: 'none' }))
+    // 浏览足迹：仅登录用户记录，静默失败不打断浏览
+    if (id && isLoggedIn()) {
+      postFootprint('product', id).catch(() => {})
+    }
     // 状态持久化：进入页面读取后端收藏记录，回显爱心点亮状态
     fetchMyFavorites('product')
       .then((res) => setFaved(res.items.some((item) => item.target_id === id)))
@@ -59,8 +68,6 @@ export default function ProductDetailPage() {
         Taro.showToast({ title: '已取消收藏', icon: 'none' })
       } else {
         await addFavorite('product', product.id)
-        // 与原“我想要”行为一致：收藏成功同步上报埋点，后台统计不断流
-        await postWantClick(product.id).catch(() => {})
         setFaved(true)
         successFeedback()
         Taro.showToast({ title: '收藏成功', icon: 'none' })
@@ -71,6 +78,23 @@ export default function ProductDetailPage() {
     } finally {
       setFavLoading(false)
     }
+  }
+
+  const onWant = () => {
+    if (!product || qrLoading) return
+    tapFeedback()
+    setQrLoading(true)
+    // 打开二维码视为一次「我想要」行为：同步上报埋点
+    Promise.all([
+      fetchWantQrcode(product.id),
+      postWantClick(product.id).catch(() => {}),
+    ])
+      .then(([qr]) => setQrUrl(qr.qrcode_url))
+      .catch(() => {
+        failFeedback()
+        Taro.showToast({ title: '二维码获取失败，请稍后重试', icon: 'none' })
+      })
+      .finally(() => setQrLoading(false))
   }
 
   if (!product) {
@@ -103,9 +127,16 @@ export default function ProductDetailPage() {
           </Swiper>
         )}
         <View className='fav-row'>
-          <View className={`fav-btn ${faved ? 'on' : ''}`} onClick={onToggleFav}>
+          <View
+            className={`fav-btn tap-feedback ${faved ? 'on' : ''}`}
+            hoverClass='pressed'
+            onClick={onToggleFav}
+          >
             <Text className={`fav-heart ${faved ? 'on' : ''}`}>{faved ? '♥' : '♡'}</Text>
             <Text className='fav-label'>{faved ? '已收藏' : '收藏'}</Text>
+          </View>
+          <View className='want-btn tap-feedback' hoverClass='pressed' onClick={onWant}>
+            <Text className='want-label'>我想要</Text>
           </View>
         </View>
         <View className='pad'>
@@ -150,6 +181,18 @@ export default function ProductDetailPage() {
           {product.detail_html && <View className='card'><Text className='ch'>图文详解</Text><RichText nodes={product.detail_html} /></View>}
         </View>
       </ScrollView>
+
+      {/* 「我想要」二维码弹层：扫码联系获取同款（含默认二维码兜底） */}
+      {qrUrl && (
+        <View className='qr-mask' onClick={() => setQrUrl(null)}>
+          <View className='qr-card' onClick={(e) => e.stopPropagation()}>
+            <Text className='qr-title'>扫码联系 · 获取同款</Text>
+            <Image className='qr-img' src={formatUrl(qrUrl)} mode='aspectFit' showMenuByLongpress />
+            <Text className='qr-tip'>长按或截图保存二维码，通过微信扫码与我们联系</Text>
+            <Text className='qr-close' onClick={() => setQrUrl(null)}>关闭</Text>
+          </View>
+        </View>
+      )}
     </View>
   )
 }
