@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { View, Text, ScrollView, Button, Image, Input, Switch } from '@tarojs/components'
+import { View, Text, ScrollView, Button, Image, Input } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { fetchMe, patchMe, postBindEmail, postSendCode, type AuthUser } from '@/api/auth'
 import { fetchMyDiyRecords, deleteDiyRecord, patchDiyRecord, uploadFile } from '@/api/services'
 import { clearToken, setToken } from '@/utils/auth'
 import EmptyState from '@/components/ui/EmptyState'
 import { getAssetUrl } from '@/api/admin'
-import { isSoundEnabled, setSoundEnabled, tapFeedback, pressHoverClass } from '@/utils/feedback'
+import { pressHoverClass } from '@/utils/feedback'
 import './ProfileTab.scss'
 
 interface Props {
@@ -25,7 +25,6 @@ export default function ProfileTab({ active }: Props) {
   const [sendingCode, setSendingCode] = useState(false)
   const [bindingEmail, setBindingEmail] = useState(false)
   const [activeRecord, setActiveRecord] = useState<any | null>(null)
-  const [soundOn, setSoundOn] = useState(isSoundEnabled())
 
   const emailLine = useMemo(() => {
     const email = user?.email
@@ -344,18 +343,14 @@ export default function ProfileTab({ active }: Props) {
         </>
       )}
 
-      <View className='menu card sound-row'>
-        <Text className='menu-item sound-label'>操作音效</Text>
-        <Switch
-          checked={soundOn}
-          color='#c48044'
-          onChange={(e) => {
-            const next = e.detail.value
-            setSoundEnabled(next)
-            setSoundOn(next)
-            if (next) tapFeedback()
-          }}
-        />
+      <View className='menu card'>
+        <View
+          className='menu-item tap-feedback'
+          hoverClass={pressHoverClass()}
+          onClick={() => Taro.navigateTo({ url: '/pages/profile/settings' })}
+        >
+          设置
+        </View>
       </View>
 
       {!isGuest && (

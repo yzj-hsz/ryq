@@ -1,0 +1,130 @@
+@use '@/styles/theme.scss' as *;
+
+.set-page {
+  min-height: 100vh;
+  background: $app-bg;
+  padding: 24px 24px calc(48px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.set-group {
+  background: $app-surface;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  padding: 28px 30px;
+  margin-bottom: 24px;
+}
+
+.set-group-title {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid $app-border;
+  & > Text {
+    font-size: 30px;
+    font-weight: 600;
+    color: $app-text;
+  }
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+}
+
+.set-row-col {
+  padding: 14px 0 4px;
+}
+
+.set-row-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 20px;
+}
+
+.set-row-label {
+  font-size: 28px;
+  color: $app-text;
+}
+
+.set-row-desc {
+  font-size: 22px;
+  color: $app-muted;
+}
+
+.set-volume-num {
+  font-size: 26px;
+  color: $app-primary;
+  min-width: 84px;
+  text-align: right;
+}
+
+.set-slider-row {
+  padding: 8px 6px 4px;
+}
+
+.disabled {
+  opacity: 0.45;
+}
+
+.set-tip {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed $app-border;
+  & > Text {
+    font-size: 21px;
+    line-height: 1.6;
+    color: $app-muted;
+  }
+}
+
+.set-levels {
+  display: flex;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.set-level {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 0 16px;
+  border-radius: $radius-md;
+  border: 1px solid $app-border;
+  background: $app-surface;
+  transition: all 0.2s ease;
+
+  &.on {
+    border-color: rgba(196, 128, 68, 0.55);
+    background: rgba(196, 128, 68, 0.1);
+  }
+}
+
+.set-level-label {
+  font-size: 30px;
+  font-weight: 600;
+  color: $app-text;
+}
+
+.set-level.on .set-level-label {
+  color: $app-primary;
+}
+
+.set-level-desc {
+  font-size: 20px;
+  color: $app-muted;
+}
+
+.set-footnote {
+  text-align: center;
+  margin-top: 8px;
+  & > Text {
+    font-size: 21px;
+    color: $app-muted;
+  }
+}

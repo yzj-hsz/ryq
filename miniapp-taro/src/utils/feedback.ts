@@ -138,7 +138,8 @@ function playSound(src: string): void {
   }
 }
 
-function buzz(): void {
+/** 按当前档位短振动（供设置页试听档位差异等场景使用）。 */
+export function buzz(): void {
   try {
     Taro.vibrateShort({ type: VIBRATE_BY_LEVEL[getFeedbackSettings().pressLevel] })
   } catch {
