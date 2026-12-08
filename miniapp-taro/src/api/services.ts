@@ -64,11 +64,36 @@ export interface FavoriteItem {
   target_type: string
   target_id: number
   created_at: string
+  /** 商品摘要（后端联表返回；内容已下线时 title 为 null、exists=false） */
+  title?: string | null
+  cover_url?: string | null
+  exists?: boolean
 }
 
 export function fetchMyFavorites(targetType?: string) {
   const q = targetType ? `?target_type=${encodeURIComponent(targetType)}` : ''
   return request<{ items: FavoriteItem[] }>(`/me/favorites${q}`, 'GET')
+}
+
+export interface FootprintItem {
+  id: number
+  target_type: string
+  target_id: number
+  visited_at: string
+  title?: string | null
+  cover_url?: string | null
+  exists?: boolean
+}
+
+export function fetchMyFootprints() {
+  return request<{ items: FootprintItem[] }>(`/me/footprints`, 'GET')
+}
+
+export function postFootprint(targetType: string, targetId: number) {
+  return request<{ ok: boolean }>(`/me/footprints`, 'POST', {
+    target_type: targetType,
+    target_id: targetId,
+  })
 }
 
 export function addFavorite(targetType: string, targetId: number) {

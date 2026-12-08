@@ -361,6 +361,12 @@ export default function ProfileTab({ active }: Props) {
       {!isGuest && (
         <>
           <View className='menu card'>
+            <View className='menu-item' onClick={() => Taro.navigateTo({ url: '/pages/profile/collections?type=favorites' })}>
+              我的收藏
+            </View>
+            <View className='menu-item' onClick={() => Taro.navigateTo({ url: '/pages/profile/collections?type=footprints' })}>
+              最近足迹
+            </View>
             <View className='menu-item' onClick={() => Taro.navigateTo({ url: '/pages/giftbox/mine' })}>
               我的礼盒
             </View>

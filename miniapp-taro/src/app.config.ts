@@ -18,6 +18,7 @@ export default defineAppConfig({
     'pages/culture/promo-player',
     'pages/culture/handmade',
     'pages/common/rich-detail',
+    'pages/profile/collections',
   ],
   /* 管理后台仅管理员使用，拆入分包减小主包体积；
      跳转引用均为绝对路径，分包后无需调整 */
