@@ -66,6 +66,17 @@ page {
   opacity: 0.85;
 }
 
+/* 按压幅度档位：轻(1) / 中(2,即 .pressed) / 重(3)，由设置页切换 */
+.pressed-sm {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.pressed-lg {
+  transform: scale(0.93);
+  opacity: 0.78;
+}
+
 /* Safe Area Utility */
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
