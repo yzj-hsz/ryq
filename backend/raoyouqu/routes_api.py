@@ -68,6 +68,20 @@ def _pagination_meta(total: int, page: int, page_size: int) -> dict:
     }
 
 
+def _target_brief(target_type: str, target_id: int) -> dict:
+    """收藏/足迹列表项的内容摘要（标题/封面/是否仍在线）。
+    当前 target_type 仅 'product' 有实体映射；未知类型返回空摘要，前端展示兜底文案。"""
+    if target_type == "product":
+        p = db.session.get(Product, target_id)
+        if p:
+            return {
+                "title": p.name,
+                "cover_url": stable_media_url(p.cover_url),
+                "exists": True,
+            }
+    return {"title": None, "cover_url": None, "exists": False}
+
+
 def _publisher_payload(publisher) -> dict | None:
     if not publisher:
         return None
@@ -620,7 +634,7 @@ def delete_diy_record(rid: int):
 def get_favorites():
     user, err = require_user_token()
     if err: return err
-    
+
     target_type = request.args.get("target_type")
     q = UserFavorite.query.filter_by(user_id=user.id)
     if target_type:
@@ -640,7 +654,8 @@ def get_favorites():
                 "id": f.id,
                 "target_type": f.target_type,
                 "target_id": f.target_id,
-                "created_at": f.created_at.isoformat()
+                "created_at": f.created_at.isoformat(),
+                **_target_brief(f.target_type, f.target_id),
             } for f in favs
         ],
         **_pagination_meta(total, page, page_size),
@@ -1013,7 +1028,7 @@ def get_my_tasks():
 def get_footprints():
     user, err = require_user_token()
     if err: return err
-    
+
     # 仅保留最近 20 条
     fps = UserFootprint.query.filter_by(user_id=user.id).order_by(UserFootprint.visited_at.desc()).limit(20).all()
     return jsonify({
@@ -1022,10 +1037,51 @@ def get_footprints():
                 "id": f.id,
                 "target_type": f.target_type,
                 "target_id": f.target_id,
-                "visited_at": f.visited_at.isoformat()
+                "visited_at": f.visited_at.isoformat(),
+                **_target_brief(f.target_type, f.target_id),
             } for f in fps
         ]
     })
+
+
+FOOTPRINT_KEEP_PER_USER = 50
+
+
+@bp.post("/me/footprints")
+def record_footprint():
+    """记录浏览足迹：同目标去重（更新 visited_at 至最新），超出上限裁剪最旧记录。"""
+    user, err = require_user_token()
+    if err: return err
+
+    body = request.get_json(silent=True) or {}
+    target_type = body.get("target_type")
+    target_id = body.get("target_id")
+    if not target_type or not target_id:
+        return jsonify({"error": "target_type_and_id_required"}), 400
+
+    existing = UserFootprint.query.filter_by(
+        user_id=user.id, target_type=target_type, target_id=target_id
+    ).first()
+    if existing:
+        existing.visited_at = utc_now()
+    else:
+        db.session.add(UserFootprint(user_id=user.id, target_type=target_type, target_id=target_id))
+
+    # 裁剪：保留最近 FOOTPRINT_KEEP_PER_USER 条
+    keep_ids = [
+        row.id
+        for row in UserFootprint.query.filter_by(user_id=user.id)
+        .order_by(UserFootprint.visited_at.desc())
+        .limit(FOOTPRINT_KEEP_PER_USER)
+        .all()
+    ]
+    if keep_ids:
+        UserFootprint.query.filter(
+            UserFootprint.user_id == user.id, ~UserFootprint.id.in_(keep_ids)
+        ).delete(synchronize_session=False)
+
+    db.session.commit()
+    return jsonify({"ok": True})
 
 
 @bp.post("/upload")
