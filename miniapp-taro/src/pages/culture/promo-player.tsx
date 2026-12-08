@@ -30,7 +30,6 @@ export default function PromoPlayerPage() {
             poster={posterUrl}
             controls
             autoplay
-            direction={0}
             showCenterPlayBtn
             showProgress
             objectFit='contain'
@@ -44,7 +43,7 @@ export default function PromoPlayerPage() {
           </View>
         )}
 
-        <Text className='promo-player-tip'>当前页面仅提供普通播放，如需退出请点击左上角返回。</Text>
+        <Text className='promo-player-tip'>点击视频右下角可全屏观看，横屏视频将自动旋转；如需退出请点击左上角返回。</Text>
       </View>
     </View>
   )
