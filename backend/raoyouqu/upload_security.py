@@ -35,6 +35,12 @@ PILLOW_FORMAT_EXTENSIONS = {
 
 _CHUNK_SIZE = 1024 * 1024  # 1MB 流式写入块大小
 
+# 图片压缩参数：小程序端按原图加载，超尺寸图会显著拖慢首屏（E-10）
+MAX_IMAGE_EDGE = 1600   # 最长边超过则等比缩小
+JPEG_QUALITY = 85       # JPEG 重编码质量
+# 动图不做压缩：Pillow 重编码会丢帧（GIF/WebP 均可能为动图）
+ANIMATED_RISK_EXTENSIONS = {".gif", ".webp"}
+
 
 class UploadValidationError(Exception):
     def __init__(self, error: str, message: str, status_code: int = 400):
@@ -147,6 +153,43 @@ def _validate_video_content(data: bytes, extension: str) -> str:
     raise UploadValidationError("invalid_file_content", "文件内容不是有效视频")
 
 
+def _compress_image(path: Path, extension: str) -> int:
+    """上传图片落盘压缩：超尺寸等比缩小 + JPEG 重编码。
+
+    - 仅处理 .jpg/.jpeg/.png；GIF/WebP 因动图风险跳过
+    - 格式不变（扩展名与 MIME 不变，URL 保持一致）
+    - 任何异常都不阻断上传，保留原图内容
+    返回压缩后的文件字节数。
+    """
+    current_size = path.stat().st_size
+    if extension not in {".jpg", ".jpeg", ".png"}:
+        return current_size
+    try:
+        with Image.open(path) as source:
+            source.load()
+            width, height = source.size
+            resized = False
+            if max(width, height) > MAX_IMAGE_EDGE:
+                ratio = MAX_IMAGE_EDGE / max(width, height)
+                source = source.resize(
+                    (max(1, int(width * ratio)), max(1, int(height * ratio))),
+                    Image.LANCZOS,
+                )
+                resized = True
+            if extension in {".jpg", ".jpeg"}:
+                if source.mode not in ("RGB", "L"):
+                    source = source.convert("RGB")
+                source.save(path, "JPEG", quality=JPEG_QUALITY, optimize=True)
+            elif resized and extension == ".png":
+                source.save(path, "PNG", optimize=True)
+            else:
+                return current_size
+    except (OSError, UnidentifiedImageError, ValueError):
+        # 压缩失败不阻断上传：保留已通过内容校验的原始文件
+        return current_size
+    return path.stat().st_size
+
+
 def store_validated_upload(file: FileStorage, upload_dir: Path, policy: UploadPolicy) -> dict:
     filename = secure_filename(file.filename or "")
     if not filename:
@@ -194,8 +237,11 @@ def store_validated_upload(file: FileStorage, upload_dir: Path, policy: UploadPo
 
         if kind == "image":
             validated_mime = _validate_image_file(part_path, extension)
+            # 内容校验通过后再压缩：超尺寸缩小 + JPEG 重编码，失败保留原图
+            final_size = _compress_image(part_path, extension)
         else:
             validated_mime = _validate_video_file(part_path, extension)
+            final_size = written
 
         part_path.replace(final_path)
     finally:
@@ -211,5 +257,5 @@ def store_validated_upload(file: FileStorage, upload_dir: Path, policy: UploadPo
         "filename": final_filename,
         "file_type": kind,
         "mime_type": validated_mime,
-        "size_bytes": written,
+        "size_bytes": final_size,
     }
