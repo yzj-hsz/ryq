@@ -100,7 +100,7 @@ export default function TaskDetailPage() {
                 <Text className='ch'>参考素材</Text>
                 <Text className='preview-note'>用于理解成品风格与执行方向</Text>
               </View>
-              <Image className='preview-image' src={formatUrl(String(task.reference_image_url || ''))} mode='aspectFill' />
+              <Image className='preview-image' src={formatUrl(String(task.reference_image_url || ''))} mode='aspectFill' lazyLoad />
             </View>
           )}
           {Boolean(task.requirement) && <View className='card'><Text className='ch'>任务要求</Text><Text className='card-text'>{String(task.requirement)}</Text></View>}

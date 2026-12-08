@@ -70,7 +70,7 @@ export default function KnowTab({ active }: Props) {
           </View>
           <View className='v-cover-wrap'>
             <View className='v-poster-wrap' onClick={openPromoPlayer}>
-              <Image className='v-cover' src={formatUrl(promo.cover_url)} mode='aspectFill' />
+              <Image className='v-cover' src={formatUrl(promo.cover_url)} mode='aspectFill' lazyLoad />
               <View className='v-play-mask'>
                 <View className='v-play-btn'>
                   <Text className='v-play-icon'>播放</Text>
@@ -94,7 +94,7 @@ export default function KnowTab({ active }: Props) {
           {articles.map((article) => (
             <View key={article.id} className='rz-card tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/culture/detail?id=${article.id}` })}>
               <View className='rz-img-wrap'>
-                <Image className='rz-img' src={formatUrl(article.cover_url)} mode='aspectFill' />
+                <Image className='rz-img' src={formatUrl(article.cover_url)} mode='aspectFill' lazyLoad />
                 {article.list_no != null && <Text className='rz-num'>{article.list_no}</Text>}
               </View>
               <View className='rz-body'>

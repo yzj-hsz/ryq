@@ -41,7 +41,7 @@ export default function HandmadePage() {
 
         {items.map((item) => (
           <View key={item.id} className='card' onClick={() => Taro.navigateTo({ url: `/pages/product/detail?id=${item.id}` })}>
-            <Image className='cover' src={formatUrl(item.cover_url)} mode='aspectFill' />
+            <Image className='cover' src={formatUrl(item.cover_url)} mode='aspectFill' lazyLoad />
             <View className='info'>
               <Text className='name'>{item.name}</Text>
               <Text className='desc'>{item.summary}</Text>

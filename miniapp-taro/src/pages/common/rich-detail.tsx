@@ -41,7 +41,7 @@ export default function RichDetailPage() {
       <Text className='back' onClick={() => navigateBackOrRelaunch()}>返回</Text>
       <ScrollView scrollY className='scroll'>
         <Text className='title'>{title}</Text>
-        {imageUrl ? <Image className='hero-image' src={formatUrl(imageUrl)} mode='widthFix' /> : null}
+        {imageUrl ? <Image className='hero-image' src={formatUrl(imageUrl)} mode='widthFix' lazyLoad /> : null}
         <RichText nodes={html} />
       </ScrollView>
     </View>

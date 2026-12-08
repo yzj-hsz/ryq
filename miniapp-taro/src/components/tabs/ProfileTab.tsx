@@ -274,7 +274,7 @@ export default function ProfileTab({ active }: Props) {
         <View className='header-info'>
           <View className='avatar-row'>
             {profileForm.avatar_url ? (
-              <Image className='avatar-image' src={getAssetUrl(profileForm.avatar_url)} mode='aspectFill' />
+              <Image className='avatar-image' src={getAssetUrl(profileForm.avatar_url)} mode='aspectFill' lazyLoad />
             ) : (
               <Text className='avatar'>{user?.username?.slice(0, 1) || '我'}</Text>
             )}
@@ -326,7 +326,7 @@ export default function ProfileTab({ active }: Props) {
             )}
             {diyRecords.map((record, idx) => (
               <View key={record.id} className='diy-card tap-feedback animate-slide-up' hoverClass='pressed' style={{ animationDelay: `${idx * 0.05}s` }} onClick={() => onPreviewDiy(record)}>
-                <Image className='diy-cover' src={getAssetUrl(record.preview_image_url)} mode='aspectFill' />
+                <Image className='diy-cover' src={getAssetUrl(record.preview_image_url)} mode='aspectFill' lazyLoad />
                 <View className='diy-info'>
                   <Text className='diy-name'>{record.title || '未命名方案'}</Text>
                   <Text className='diy-date'>{record.created_at.split('T')[0]}</Text>
@@ -365,7 +365,7 @@ export default function ProfileTab({ active }: Props) {
             <View className='avatar-editor'>
               <View className='avatar-preview-wrap'>
                 {profileForm.avatar_url ? (
-                  <Image className='avatar-preview' src={getAssetUrl(profileForm.avatar_url)} mode='aspectFill' />
+                  <Image className='avatar-preview' src={getAssetUrl(profileForm.avatar_url)} mode='aspectFill' lazyLoad />
                 ) : (
                   <View className='avatar-fallback'>
                     <Text>{profileForm.username.slice(0, 1) || '我'}</Text>
@@ -422,7 +422,7 @@ export default function ProfileTab({ active }: Props) {
           <View className='plan-modal' onClick={(e) => e.stopPropagation()}>
             <Text className='plan-title'>{activeRecord.title || '我的方案'}</Text>
             {activeRecord.preview_image_url ? (
-              <Image className='plan-image' src={getAssetUrl(activeRecord.preview_image_url)} mode='aspectFill' />
+              <Image className='plan-image' src={getAssetUrl(activeRecord.preview_image_url)} mode='aspectFill' lazyLoad />
             ) : null}
             <View className='plan-section'>
               <Text className='plan-section-title'>方案选项</Text>

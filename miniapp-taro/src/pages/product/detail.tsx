@@ -137,7 +137,7 @@ export default function ProductDetailPage() {
               <Text className='ch'>工序图示</Text>
               {product.flow_steps.map((step) => (
                 <View key={step.step_order} className='step'>
-                  <Image className='s-img' src={formatUrl(step.image_url)} mode='widthFix' />
+                  <Image className='s-img' src={formatUrl(step.image_url)} mode='widthFix' lazyLoad />
                   {step.caption && <Text className='s-cap'>{step.caption}</Text>}
                 </View>
               ))}

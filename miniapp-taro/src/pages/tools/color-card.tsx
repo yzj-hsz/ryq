@@ -270,6 +270,7 @@ export default function ColorCardPage() {
                     className='preview-img'
                     src={preview}
                     mode='aspectFit'
+                    lazyLoad
                     onError={() => {
                       setPreview(null)
                       Taro.showToast({ title: '预览图加载失败', icon: 'none' })

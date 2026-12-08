@@ -179,7 +179,7 @@ export default function CultureTab({ active, initialCategory }: Props) {
                 )}
                 {filtered.map((item) => (
                   <View key={item.id} className='wc-product tap-feedback' hoverClass='pressed' onClick={() => Taro.navigateTo({ url: `/pages/product/detail?id=${item.id}` })}>
-                  <Image className='p-img' src={formatUrl(item.cover_url)} mode='aspectFill' />
+                  <Image className='p-img' src={formatUrl(item.cover_url)} mode='aspectFill' lazyLoad />
                   <View className='p-info'>
                     <Text className='p-name'>{item.name}</Text>
                     <Text className='p-desc'>{item.summary}</Text>

@@ -63,7 +63,7 @@ export default function TasksPage() {
         {items.map((item) => (
           <View key={item.id} className='task' onClick={() => Taro.navigateTo({ url: `/pages/assist/task-detail?id=${item.id}` })}>
             <View className='task-media-wrap'>
-              <Image className='ti' src={formatUrl(item.cover_url)} mode='aspectFill' />
+              <Image className='ti' src={formatUrl(item.cover_url)} mode='aspectFill' lazyLoad />
               <View className='task-overlay'>
                 <Text className={`status-pill ${item.status_label}`}>{STATUS[item.status_label] || item.status_label}</Text>
                 <Text className={`difficulty-pill ${DIFFICULTY_CLASS[item.difficulty] || 'easy'}`}>难度 {item.difficulty}</Text>

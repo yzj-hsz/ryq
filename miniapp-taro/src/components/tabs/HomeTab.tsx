@@ -96,6 +96,7 @@ function VideoCarousel({ videos }: { videos: IntroVideo[] }) {
                     className='ppt-img'
                     src={formatUrl(video.cover_url || video.video_url)}
                     mode='aspectFit'
+                    lazyLoad
                   />
                 )}
                 {showPlayer && loadingId === video.id && (
@@ -227,7 +228,7 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
                 <Swiper className='ppt-swiper' autoplay={data.intro.ppts.length > 1} interval={5000} duration={500} onChange={(e) => setPptIndex(e.detail.current)}>
                   {data.intro.ppts.map((ppt) => (
                     <SwiperItem key={ppt.id}>
-                      <Image className='ppt-img' src={formatUrl(ppt.image_url)} mode='aspectFit' />
+                      <Image className='ppt-img' src={formatUrl(ppt.image_url)} mode='aspectFit' lazyLoad />
                     </SwiperItem>
                   ))}
                 </Swiper>

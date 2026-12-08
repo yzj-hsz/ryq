@@ -89,7 +89,7 @@ export default function MyTasksPage() {
         {items.map((item) => (
           <View key={item.id} className='task'>
             <View className='task-media-wrap'>
-              <Image className='ti' src={formatUrl(item.task_cover)} mode='aspectFill' />
+              <Image className='ti' src={formatUrl(item.task_cover)} mode='aspectFill' lazyLoad />
               <View className='task-overlay'>
                 <Text className={`status-pill ${STATUS_CLASS[item.status] || 'ongoing'}`}>{STATUS_LABEL[item.status] || item.status}</Text>
                 <Text className='difficulty-pill medium'>我的任务</Text>
