@@ -10,6 +10,7 @@ export default defineAppConfig({
     'pages/giftbox/mine',
     'pages/giftbox/detail',
     'pages/tools/color-card',
+    'pages/daily/index',
     'pages/experience/detail',
     'pages/assist/tasks',
     'pages/assist/task-detail',

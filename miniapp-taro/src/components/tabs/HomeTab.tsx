@@ -251,6 +251,10 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
       </View>
 
       <View className='quick-entries animate-slide-up' style={{ animationDelay: '0.1s' }}>
+        <View className='quick-entry tap-feedback' hoverClass={pressHoverClass()} onClick={() => Taro.navigateTo({ url: '/pages/daily/index' })}>
+          <View className='icon-wrap w5'>签</View>
+          <Text className='entry-label'>今日日签</Text>
+        </View>
         <View className='quick-entry tap-feedback' hoverClass={pressHoverClass()} onClick={() => onSwitchTab(1)}>
           <View className='icon-wrap w1'>文</View>
           <Text className='entry-label'>饶平文创</Text>

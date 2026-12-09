@@ -13,6 +13,29 @@
   gap: 20px;
 }
 
+/* 收藏类型筛选（商品/日签） */
+.fav-filter {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.fav-chip {
+  padding: 12px 36px;
+  border-radius: $radius-full;
+  background: $app-surface;
+  border: 1px solid $app-border;
+  color: $app-muted;
+  font-size: 24px;
+}
+
+.fav-chip.on {
+  background: rgba(196, 128, 68, 0.14);
+  border-color: rgba(196, 128, 68, 0.5);
+  color: $app-primary;
+  font-weight: 600;
+}
+
 .col-card {
   display: flex;
   align-items: center;

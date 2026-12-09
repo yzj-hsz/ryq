@@ -108,6 +108,18 @@ export function removeFavorite(targetType: string, targetId: number) {
   return request<{ ok: boolean }>(`/me/favorites?${q}`, 'DELETE')
 }
 
+export interface DailyCardPayload {
+  date: string
+  copy_id: number | null
+  title: string
+  content: string
+  image_url: string | null
+}
+
+export function fetchDailyCard() {
+  return request<DailyCardPayload>('/daily-card', 'GET')
+}
+
 export interface GiftBoxBrief {
   id: number
   name: string

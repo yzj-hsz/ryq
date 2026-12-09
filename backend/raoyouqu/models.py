@@ -413,6 +413,30 @@ class UserFootprint(db.Model):
     user = db.relationship("MiniappUser", backref=db.backref("footprints", cascade="all, delete-orphan"))
 
 
+class DailyCardCopy(db.Model):
+    """文创日签文案池：admin 维护，服务端按日期确定性选取当日卡片。"""
+
+    __tablename__ = "daily_card_copy"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(64), nullable=False)
+    content = db.Column(db.String(256), nullable=False)
+    image_url = db.Column(db.String(512))  # 可选：卡片主图，缺省用纸张纹理
+    sort_order = db.Column(db.Integer, default=0)
+    is_active = db.Column(db.Boolean, default=True)
+    last_used_date = db.Column(db.Date)  # 防连日重复：近期用过的不优先
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+
+class DailyCardIssue(db.Model):
+    """日签发放记录：同一天全用户拿到同一张（含文案池当日变更时也保持稳定）。"""
+
+    __tablename__ = "daily_card_issue"
+    id = db.Column(db.Integer, primary_key=True)
+    issue_date = db.Column(db.Date, unique=True, nullable=False)
+    copy_id = db.Column(db.Integer, db.ForeignKey("daily_card_copy.id"), nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+
 class AnalyticsEvent(db.Model):
     """埋点原始事件"""
     __tablename__ = "analytics_event"

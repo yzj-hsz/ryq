@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image } from '@tarojs/components'
 import Taro, { useRouter } from '@tarojs/taro'
+import { tapFeedback } from '@/utils/feedback'
 import { fetchMyFavorites, fetchMyFootprints, type FavoriteItem } from '@/api/services'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
@@ -28,19 +29,22 @@ export default function CollectionsPage() {
   const mode: Mode = router.params?.type === 'footprints' ? 'footprints' : 'favorites'
   const meta = META[mode]
 
+  /* 收藏模式支持按内容类型筛选；足迹模式固定为商品 */
+  const [favType, setFavType] = useState<'product' | 'daily'>('product')
   const [items, setItems] = useState<FavoriteItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     Taro.setNavigationBarTitle({ title: meta.title }).catch(() => {})
-    const loader = mode === 'favorites' ? fetchMyFavorites('product') : fetchMyFootprints()
+    setLoading(true)
+    const loader = mode === 'favorites' ? fetchMyFavorites(favType) : fetchMyFootprints()
     loader
       .then((res) => setItems(res.items as FavoriteItem[]))
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode])
+  }, [mode, favType])
 
   const openItem = (item: FavoriteItem) => {
     if (item.exists === false) {
@@ -49,7 +53,17 @@ export default function CollectionsPage() {
     }
     if (item.target_type === 'product') {
       Taro.navigateTo({ url: `/pages/product/detail?id=${item.target_id}` })
+    } else if (item.target_type === 'daily') {
+      Taro.navigateTo({ url: '/pages/daily/index' })
     }
+  }
+
+  const switchFavType = (t: 'product' | 'daily') => {
+    if (t === favType) return
+    tapFeedback()
+    setLoadError(false)
+    setItems([])
+    setFavType(t)
   }
 
   if (loading) {
@@ -78,6 +92,24 @@ export default function CollectionsPage() {
 
   return (
     <View className='col-page'>
+      {mode === 'favorites' && (
+        <View className='fav-filter'>
+          <View
+            className={`fav-chip tap-feedback ${favType === 'product' ? 'on' : ''}`}
+            hoverClass={pressHoverClass()}
+            onClick={() => switchFavType('product')}
+          >
+            <Text>商品</Text>
+          </View>
+          <View
+            className={`fav-chip tap-feedback ${favType === 'daily' ? 'on' : ''}`}
+            hoverClass={pressHoverClass()}
+            onClick={() => switchFavType('daily')}
+          >
+            <Text>日签</Text>
+          </View>
+        </View>
+      )}
       <View className='col-list'>
         {items.map((item) => (
           <View

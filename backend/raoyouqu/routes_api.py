@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import random
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, request
@@ -13,6 +15,8 @@ from .models import (
     ColorCardPreset,
     CultureArticle,
     CulturePromo,
+    DailyCardCopy,
+    DailyCardIssue,
     Experience,
     ExperienceDiyChoice,
     ExperienceDiySchema,
@@ -79,6 +83,10 @@ def _target_brief(target_type: str, target_id: int) -> dict:
                 "cover_url": stable_media_url(p.cover_url),
                 "exists": True,
             }
+    if target_type == "daily":
+        c = db.session.get(DailyCardCopy, target_id)
+        if c:
+            return {"title": c.title, "cover_url": stable_media_url(c.image_url) if c.image_url else None, "exists": True}
     return {"title": None, "cover_url": None, "exists": False}
 
 
@@ -343,6 +351,69 @@ def culture_article_detail(aid: int):
             "body_html": stable_detail_html(a.body_html),
         }
     )
+
+
+# --- 文创日签（E-B） ---
+
+DAILY_CARD_REPEAT_GAP_DAYS = 3  # 近 N 天用过的文案不优先，降低连日重复
+
+
+def _daily_card_today() -> date:
+    """按中国时区取「业务日期」，全用户同日一致。"""
+    tz_cn = timezone(timedelta(hours=8))
+    return datetime.now(tz_cn).date()
+
+
+def _parse_daily_card_date(raw: str | None) -> date | None:
+    if not raw:
+        return None
+    try:
+        parsed = datetime.strptime(raw, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    if parsed > _daily_card_today():
+        return None  # 不允许预支未来日期
+    return parsed
+
+
+def _daily_card_dict(copy: DailyCardCopy, issue_date: date) -> dict:
+    return {
+        "date": issue_date.isoformat(),
+        "copy_id": copy.id,
+        "title": copy.title,
+        "content": copy.content,
+        "image_url": stable_media_url(copy.image_url) if copy.image_url else None,
+    }
+
+
+@bp.get("/daily-card")
+def daily_card():
+    """当日日签：同一天所有用户拿到同一张（发放记录落库，文案池变更不影响当日）。"""
+    issue_date = _parse_daily_card_date(request.args.get("date")) or _daily_card_today()
+
+    issue = DailyCardIssue.query.filter_by(issue_date=issue_date).first()
+    if issue:
+        copy = db.session.get(DailyCardCopy, issue.copy_id)
+        if copy:
+            return jsonify(_daily_card_dict(copy, issue_date))
+        # 文案被删除的兜底：清除失效发放记录后重新选取
+        db.session.delete(issue)
+        db.session.commit()
+
+    pool = DailyCardCopy.query.filter_by(is_active=True).order_by(DailyCardCopy.id).all()
+    if not pool:
+        return jsonify({"date": issue_date.isoformat(), "copy_id": None, "title": "", "content": "", "image_url": None})
+
+    # 优先选取近期未用过的文案（确定性：同一天、同池子 → 同一结果）
+    stale = [c for c in pool if not c.last_used_date or (issue_date - c.last_used_date).days >= DAILY_CARD_REPEAT_GAP_DAYS]
+    candidates = stale or pool
+    rng = random.Random(f"daily-card-{issue_date.isoformat()}-{len(pool)}")
+    chosen = rng.choice(candidates)
+
+    chosen.last_used_date = issue_date
+    db.session.add(DailyCardIssue(issue_date=issue_date, copy_id=chosen.id))
+    db.session.commit()
+    return jsonify(_daily_card_dict(chosen, issue_date))
 
 
 @bp.get("/task-showcases")

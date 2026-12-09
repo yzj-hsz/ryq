@@ -11,6 +11,7 @@ from . import (  # noqa: F401
     analytics,
     color_card,
     culture,
+    daily_card,
     experiences,
     giftbox,
     home,

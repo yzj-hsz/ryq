@@ -43,3 +43,6 @@ apifox.json
 
 # 微信 access_token 文件缓存
 backend/.wx_access_token.json
+
+# 小程序本地构建环境变量（含机器特定局域网 IP）
+miniapp-taro/.env

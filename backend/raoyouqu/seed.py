@@ -501,6 +501,62 @@ def seed_giftbox_if_empty() -> None:
     db.session.commit()
 
 
+def seed_daily_card_if_empty() -> None:
+    """文创日签文案池：仅空表时写入茶染/非遗主题初始文案。"""
+    from .models import DailyCardCopy
+
+    if DailyCardCopy.query.first():
+        return
+
+    db.session.add_all(
+        [
+            DailyCardCopy(
+                title="茶染 · 一盏茶的颜色",
+                content="茶叶入染，布上生烟。一盏潮州工夫茶的时间，足够让一方素布染上岁月的颜色。",
+                image_url="/static/uploads/1c09c66d4746480fa402b45b10d8288f.jpg",
+                sort_order=1,
+            ),
+            DailyCardCopy(
+                title="布马 · 跃动的乡音",
+                content="饶平布马舞，人藏马腹、马随人动。锣鼓起处，是田野间最朴素的浪漫。",
+                image_url="/static/uploads/44d1e59aa48d4d89a206cc04eeb49942.jpg",
+                sort_order=2,
+            ),
+            DailyCardCopy(
+                title="草木 · 大地的调色盘",
+                content="苏木的红、栀子的黄、蓝草的青——植物染的色卡，从来不靠化学，靠的是等待。",
+                image_url="/static/uploads/ecfcb6f49aa748ce8eb8df8eabe8e07c.jpg",
+                sort_order=3,
+            ),
+            DailyCardCopy(
+                title="匠心 · 慢一点，再慢一点",
+                content="染一匹布要七日，守一门手艺要一生。所谓匠心，不过是把快时代过慢。",
+                image_url="/static/uploads/c2276c9394444c36b376aa3760cd6201.jpg",
+                sort_order=4,
+            ),
+            DailyCardCopy(
+                title="潮韵 · 海边的饶平",
+                content="三饶古城的墙、柃林港的帆、道韵楼的月——饶平的故事，一半写在海上。",
+                image_url="/static/uploads/019cf5c00bae479d84a61a50a59570f8.jpg",
+                sort_order=5,
+            ),
+            DailyCardCopy(
+                title="手作 · 指尖的温度",
+                content="机器一分钟能染千匹布，却染不出指尖留下的温度。这也是我们做手作的原因。",
+                image_url="/static/uploads/46c98000d8d84b218d16bea6860cd5a9.jpg",
+                sort_order=6,
+            ),
+            DailyCardCopy(
+                title="日签 · 今天的一抹茶色",
+                content="愿今日如茶染：初时清淡，遇水愈浓，久而不褪。",
+                image_url=None,
+                sort_order=7,
+            ),
+        ]
+    )
+    db.session.commit()
+
+
 def seed_admin_if_empty() -> None:
     """默认管理员，仅数据库无记录时写入；小程序端不可创建。"""
     from werkzeug.security import generate_password_hash

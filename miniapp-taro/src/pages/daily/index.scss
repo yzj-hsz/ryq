@@ -1,0 +1,196 @@
+@use '@/styles/theme.scss' as *;
+
+.daily-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #4a2e1b 0%, #6e431e 40%, #8c572b 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 40px 48px;
+  box-sizing: border-box;
+}
+
+.daily-canvas {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 卡片：宣纸质感 + 微投影 */
+.daily-card {
+  position: relative;
+  width: 100%;
+  background: #fbf5ed;
+  border-radius: $radius-md;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  padding: 40px 36px 96px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 纸张纤维纹理：细密斜线叠加 */
+.daily-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    115deg,
+    rgba(196, 128, 68, 0.04) 0px,
+    rgba(196, 128, 68, 0.04) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+  pointer-events: none;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 28px;
+}
+
+.card-date {
+  font-size: 24px;
+  color: $app-muted;
+  letter-spacing: 1px;
+}
+
+.card-brand {
+  font-size: 24px;
+  font-weight: 700;
+  color: $app-primary;
+  letter-spacing: 2px;
+}
+
+.card-img {
+  width: 100%;
+  height: 560px;
+  border-radius: $radius-sm;
+  margin-bottom: 32px;
+}
+
+.card-img-empty {
+  background: linear-gradient(150deg, #f3e6d4 0%, #e9d3b6 55%, #dfc39d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-mark {
+  font-size: 160px;
+  color: rgba(139, 87, 43, 0.28);
+  font-weight: 700;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: $app-text;
+  line-height: 1.4;
+}
+
+.card-content {
+  font-size: 28px;
+  color: #5f4a3d;
+  line-height: 1.9;
+  letter-spacing: 1px;
+}
+
+/* 印章水印：右下角朱红方印 */
+.card-seal {
+  position: absolute;
+  right: 36px;
+  bottom: 36px;
+  width: 88px;
+  height: 88px;
+  border: 4px solid rgba(180, 48, 40, 0.72);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-6deg);
+  background: rgba(180, 48, 40, 0.06);
+}
+
+.seal-text {
+  color: rgba(180, 48, 40, 0.8);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.daily-error {
+  padding: 60px 40px;
+  background: rgba(251, 245, 237, 0.92);
+  border-radius: $radius-md;
+  color: $app-muted;
+  font-size: 26px;
+  text-align: center;
+}
+
+/* 底部操作：收藏 + 分享 */
+.daily-actions {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 0;
+  border-radius: $radius-md;
+  background: rgba(251, 245, 237, 0.14);
+  border: 1px solid rgba(251, 245, 237, 0.22);
+  color: #f0cb78;
+}
+
+.action-btn.faved {
+  background: rgba(240, 203, 120, 0.2);
+}
+
+.action-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.action-label {
+  font-size: 24px;
+  color: #f7ead4;
+}
+
+/* Button 微信默认样式重置 */
+.share-btn {
+  &::after {
+    border: none;
+  }
+  line-height: normal;
+  padding: 24px 0;
+}
+
+.daily-back-row {
+  margin-top: 36px;
+  padding: 12px 32px;
+}
+
+.daily-back {
+  color: rgba(251, 245, 237, 0.7);
+  font-size: 26px;
+  padding: 8px 16px;
+}
