@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { View, Text, Image, Swiper, SwiperItem, ScrollView, RichText, Button } from '@tarojs/components'
-import Taro, { useLoad, useRouter } from '@tarojs/taro'
+import Taro, { useLoad, useRouter, useShareAppMessage, useShareTimeline } from '@tarojs/taro'
 import {
   addFavorite,
   fetchMyFavorites,
@@ -50,6 +50,26 @@ export default function ProductDetailPage() {
       .then((res) => setFaved(res.items.some((item) => item.target_id === id)))
       .catch(() => {})
   })
+
+  /* E-A 分享：商品卡（带封面图，好友打开直达本商品） */
+  useShareAppMessage(() => {
+    if (product) {
+      void postAnalyticsEvent({
+        event_type: 'share',
+        page_path: '/pages/product/detail',
+        target_type: 'product',
+        target_id: product.id,
+        meta: { from: 'menu' },
+      }).catch(() => {})
+      return {
+        title: product.name,
+        path: `/pages/product/detail?id=${product.id}`,
+        imageUrl: product.cover_url ? formatUrl(product.cover_url) : undefined,
+      }
+    }
+    return { title: '饶有趣 · 文创好物', path: '/pages/index/index' }
+  })
+  useShareTimeline(() => (product ? { title: product.name, query: `id=${product.id}` } : { title: '饶有趣 · 文创好物' }))
 
   const gallery = product?.gallery?.length ? product.gallery : product?.cover_url ? [{ url: product.cover_url, sort_order: 0 }] : []
   const processSteps = useMemo(

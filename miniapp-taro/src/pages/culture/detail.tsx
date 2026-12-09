@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { View, Text, Image, ScrollView, RichText } from '@tarojs/components'
-import Taro, { useLoad, useRouter } from '@tarojs/taro'
-import { fetchCultureArticleDetail } from '@/api/services'
+import Taro, { useLoad, useRouter, useShareAppMessage, useShareTimeline } from '@tarojs/taro'
+import { fetchCultureArticleDetail, postAnalyticsEvent } from '@/api/services'
 import Skeleton from '@/components/Skeleton'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
@@ -16,6 +16,26 @@ export default function CultureDetailPage() {
     if (!id) return
     fetchCultureArticleDetail(id).then(setArticle).catch(() => Taro.showToast({ title: '加载失败', icon: 'none' }))
   })
+
+  /* E-A 分享：文化文章卡（带封面图） */
+  useShareAppMessage(() => {
+    if (article) {
+      void postAnalyticsEvent({
+        event_type: 'share',
+        page_path: '/pages/culture/detail',
+        target_type: 'culture_article',
+        target_id: Number(router.params.id),
+        meta: { from: 'menu' },
+      }).catch(() => {})
+      return {
+        title: article.title,
+        path: `/pages/culture/detail?id=${router.params.id}`,
+        ...(article.cover_url ? { imageUrl: formatUrl(article.cover_url) } : {}),
+      }
+    }
+    return { title: '饶有趣 · 文化', path: '/pages/index/index' }
+  })
+  useShareTimeline(() => (article ? { title: article.title } : { title: '饶有趣 · 文化' }))
 
   if (!article) {
     return (

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { View, Text, Image, ScrollView, RichText } from '@tarojs/components'
-import Taro, { useLoad, useRouter } from '@tarojs/taro'
-import { fetchExperienceDetail } from '@/api/services'
+import Taro, { useLoad, useRouter, useShareAppMessage, useShareTimeline } from '@tarojs/taro'
+import { fetchExperienceDetail, postAnalyticsEvent } from '@/api/services'
 import Skeleton from '@/components/Skeleton'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
@@ -16,6 +16,26 @@ export default function ExperienceDetailPage() {
     if (!id) return
     fetchExperienceDetail(id).then(setData).catch(() => Taro.showToast({ title: '加载失败', icon: 'none' }))
   })
+
+  /* E-A 分享：体验活动卡（带封面图） */
+  useShareAppMessage(() => {
+    if (data) {
+      void postAnalyticsEvent({
+        event_type: 'share',
+        page_path: '/pages/experience/detail',
+        target_type: 'experience',
+        target_id: Number(router.params.id),
+        meta: { from: 'menu' },
+      }).catch(() => {})
+      return {
+        title: String(data.name || '饶有趣 · 体验活动'),
+        path: `/pages/experience/detail?id=${router.params.id}`,
+        ...(data.cover_url ? { imageUrl: formatUrl(String(data.cover_url)) } : {}),
+      }
+    }
+    return { title: '饶有趣 · 体验活动', path: '/pages/index/index' }
+  })
+  useShareTimeline(() => (data ? { title: String(data.name || '饶有趣 · 体验活动') } : { title: '饶有趣 · 体验活动' }))
 
   if (!data) {
     return (

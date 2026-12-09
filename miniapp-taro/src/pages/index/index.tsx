@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, View } from '@tarojs/components'
-import Taro, { useDidShow, useReady } from '@tarojs/taro'
+import Taro, { useDidShow, useReady, useShareAppMessage, useShareTimeline } from '@tarojs/taro'
 import FloatBottomNav from '@/components/FloatBottomNav'
 import HomeTab from '@/components/tabs/HomeTab'
 import CultureTab from '@/components/tabs/CultureTab'
@@ -28,6 +28,14 @@ export default function IndexPage() {
       setCultureCat(cat)
     }
   }
+
+  /* E-A 分享：首页品牌卡（分享回调内 fire-and-forget 埋点，失败不影响分享） */
+  useShareAppMessage(() => {
+    void postAnalyticsEvent({ event_type: 'share', page_path: '/pages/index/index', meta: { from: 'menu' } }).catch(() => {})
+    return { title: '饶有趣 · 遇见饶平的有趣', path: '/pages/index/index' }
+  })
+  /* 朋友圈分享卡片：仅支持 title/query/imageUrl，不支持自定义 path（基础库要求以官方文档核实） */
+  useShareTimeline(() => ({ title: '饶有趣 · 遇见饶平的有趣' }))
 
   const dismissSplash = useCallback((fadeMs: number) => {
     setSplashFading(true)

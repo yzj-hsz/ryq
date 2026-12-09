@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { View, Text, Image, ScrollView, Button } from '@tarojs/components'
-import Taro from '@tarojs/taro'
+import Taro, { useShareAppMessage, useShareTimeline } from '@tarojs/taro'
 import {
   fetchPublicColorCardOptions,
   fetchPublicColorPreset,
@@ -61,6 +61,13 @@ export default function ColorCardPage() {
   const [previewLoading, setPreviewLoading] = useState(false)
   const [statusPad, setStatusPad] = useState(20)
   const [lastTrackedSelection, setLastTrackedSelection] = useState('')
+
+  /* E-A 分享：色卡玩法传播卡 */
+  useShareAppMessage(() => {
+    void postAnalyticsEvent({ event_type: 'share', page_path: '/pages/tools/color-card', meta: { from: 'menu' } }).catch(() => {})
+    return { title: '茶染色卡 · 调一种饶平的颜色', path: '/pages/tools/color-card' }
+  })
+  useShareTimeline(() => ({ title: '茶染色卡 · 调一种饶平的颜色' }))
 
   useEffect(() => {
     void postAnalyticsEvent({
