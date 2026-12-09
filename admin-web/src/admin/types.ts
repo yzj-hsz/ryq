@@ -12,6 +12,7 @@ export type MenuKey =
   | 'giftbox-goods'
   | 'culture-promo'
   | 'culture-articles'
+  | 'notices'
   | 'daily-cards'
   | 'experiences'
   | 'task-showcases'

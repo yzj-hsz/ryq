@@ -19,6 +19,7 @@ export default defineAppConfig({
     'pages/culture/promo-player',
     'pages/culture/handmade',
     'pages/common/rich-detail',
+    'pages/notice/list',
     'pages/profile/collections',
     'pages/profile/settings',
   ],

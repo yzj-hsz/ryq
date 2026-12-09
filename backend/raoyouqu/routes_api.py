@@ -27,6 +27,7 @@ from .models import (
     HomeVideo,
     HomePPT,
     HomeIntroText,
+    Notice,
     TaskShowcase,
     Product,
     ProductFlowStep,
@@ -414,6 +415,42 @@ def daily_card():
     db.session.add(DailyCardIssue(issue_date=issue_date, copy_id=chosen.id))
     db.session.commit()
     return jsonify(_daily_card_dict(chosen, issue_date))
+
+
+# --- 平台公告（E-C） ---
+
+def _notice_brief(n: Notice) -> dict:
+    return {
+        "id": n.id,
+        "title": n.title,
+        "pinned": bool(n.pinned),
+        "published_at": n.published_at.isoformat() if n.published_at else None,
+    }
+
+
+@bp.get("/notices")
+def notices():
+    """公告列表：仅已发布；置顶优先，其余按发布时间倒序。"""
+    rows = (
+        Notice.query.filter_by(status="published")
+        .order_by(Notice.pinned.desc(), Notice.published_at.desc(), Notice.id.desc())
+        .all()
+    )
+    return jsonify({"items": [_notice_brief(n) for n in rows]})
+
+
+@bp.get("/notices/<int:nid>")
+def notice_detail(nid: int):
+    n = Notice.query.filter_by(id=nid, status="published").first_or_404()
+    return jsonify(
+        {
+            "id": n.id,
+            "title": n.title,
+            "pinned": bool(n.pinned),
+            "published_at": n.published_at.isoformat() if n.published_at else None,
+            "body_html": stable_detail_html(n.body_html),
+        }
+    )
 
 
 @bp.get("/task-showcases")

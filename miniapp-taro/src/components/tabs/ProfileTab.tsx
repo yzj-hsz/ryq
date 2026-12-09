@@ -347,6 +347,13 @@ export default function ProfileTab({ active }: Props) {
         <View
           className='menu-item tap-feedback'
           hoverClass={pressHoverClass()}
+          onClick={() => Taro.navigateTo({ url: '/pages/notice/list' })}
+        >
+          公告通知
+        </View>
+        <View
+          className='menu-item tap-feedback'
+          hoverClass={pressHoverClass()}
           onClick={() => Taro.navigateTo({ url: '/pages/profile/settings' })}
         >
           设置

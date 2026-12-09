@@ -28,6 +28,7 @@ export const menuGroups: Array<{ title: string; items: Array<{ key: MenuKey; lab
       { key: 'giftbox-goods', label: '礼盒商品' },
       { key: 'culture-promo', label: '认识饶平宣传区' },
       { key: 'culture-articles', label: '文化图文' },
+      { key: 'notices', label: '公告通知' },
       { key: 'daily-cards', label: '文创日签' },
       { key: 'experiences', label: '体验项目' },
       { key: 'task-showcases', label: '茶染任务' },
@@ -180,6 +181,35 @@ export const genericConfigs: CrudConfig[] = [
       { key: 'body_html', label: '正文文案', type: 'textarea', help: '纯文本录入即可，按空行自动分段展示。' },
       { key: 'list_no', label: '列表编号', type: 'number' },
       { key: 'sort_order', label: '排序值', type: 'number' },
+      {
+        key: 'status',
+        label: '状态',
+        type: 'select',
+        options: [
+          { label: '已发布', value: 'published' },
+          { label: '草稿', value: 'draft' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'notices',
+    title: '公告通知管理',
+    description: '发布平台公告（活动上新、停服通知、公益动态等），小程序「我的-公告通知」实时可见。',
+    listPath: '/notices',
+    createPath: '/notices',
+    updatePath: '/notices/:id',
+    deletePath: '/notices/:id',
+    columns: [
+      { key: 'title', label: '标题' },
+      { key: 'pinned', label: '置顶' },
+      { key: 'status', label: '状态' },
+      { key: 'published_at', label: '发布时间' },
+    ],
+    fields: [
+      { key: 'title', label: '公告标题', type: 'text' },
+      { key: 'body_text', label: '公告内容', type: 'textarea', help: '纯文本录入即可，按空行自动分段展示。' },
+      { key: 'pinned', label: '置顶显示', type: 'checkbox' },
       {
         key: 'status',
         label: '状态',

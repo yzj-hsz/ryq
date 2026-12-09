@@ -413,6 +413,19 @@ class UserFootprint(db.Model):
     user = db.relationship("MiniappUser", backref=db.backref("footprints", cascade="all, delete-orphan"))
 
 
+class Notice(db.Model):
+    """平台公告：活动上新、停服通知、扶残帮残动态等运营触达。"""
+
+    __tablename__ = "notice"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(128), nullable=False)
+    body_html = db.Column(db.Text)
+    pinned = db.Column(db.Boolean, default=False, nullable=False)  # 置顶优先展示
+    published_at = db.Column(db.DateTime)
+    status = db.Column(db.String(16), default="published")  # 'published' | 'draft'
+    created_at = db.Column(db.DateTime, default=utc_now)
+
+
 class DailyCardCopy(db.Model):
     """文创日签文案池：admin 维护，服务端按日期确定性选取当日卡片。"""
 

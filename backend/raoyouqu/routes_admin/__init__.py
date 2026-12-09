@@ -16,6 +16,7 @@ from . import (  # noqa: F401
     giftbox,
     home,
     media,
+    notices,
     products,
     site_config,
     tasks,

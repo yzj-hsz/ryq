@@ -120,6 +120,24 @@ export function fetchDailyCard() {
   return request<DailyCardPayload>('/daily-card', 'GET')
 }
 
+export interface NoticeItem {
+  id: number
+  title: string
+  pinned: boolean
+  published_at: string | null
+}
+
+export function fetchNotices() {
+  return request<{ items: NoticeItem[] }>('/notices', 'GET')
+}
+
+export function fetchNoticeDetail(id: number) {
+  return request<{ id: number; title: string; pinned: boolean; published_at: string | null; body_html: string }>(
+    `/notices/${id}`,
+    'GET'
+  )
+}
+
 export interface GiftBoxBrief {
   id: number
   name: string

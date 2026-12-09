@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { View, Text, ScrollView, RichText, Image } from '@tarojs/components'
 import Taro, { useLoad, useRouter } from '@tarojs/taro'
-import { fetchBannerDetail, fetchHighlightDetail } from '@/api/services'
+import { fetchBannerDetail, fetchHighlightDetail, fetchNoticeDetail } from '@/api/services'
 import { formatUrl } from '@/utils/url'
 import { navigateBackOrRelaunch } from '@/utils/navigation'
 import './rich-detail.scss'
@@ -24,6 +24,10 @@ export default function RichDetailPage() {
           setTitle(banner.title)
           setImageUrl(banner.image_url || '')
           setHtml(banner.detail_html)
+        } else if (type === 'notice') {
+          const notice = await fetchNoticeDetail(id)
+          setTitle(notice.title)
+          setHtml(notice.body_html)
         } else {
           const highlight = await fetchHighlightDetail(id)
           setTitle(highlight.title)
