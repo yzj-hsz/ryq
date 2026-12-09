@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { pressHoverClass } from '@/utils/feedback'
 import { View, Text, Image, Swiper, SwiperItem, Video, ScrollView, RichText } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { fetchHome } from '@/api/services'
+import { fetchHome, fetchNotices, type NoticeItem } from '@/api/services'
 import { fetchMe } from '@/api/auth'
 import type { HomePayload } from '@/api/types'
 import { formatUrl } from '@/utils/url'
@@ -129,6 +129,9 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [data, setData] = useState<HomePayload>(emptyHome)
+  /* C1 公告横幅：最新置顶公告，显示 3 秒自动淡出，可手动关闭 */
+  const [pinnedNotice, setPinnedNotice] = useState<NoticeItem | null>(null)
+  const [noticeVisible, setNoticeVisible] = useState(false)
 
   const loadData = async (force = false) => {
     if (loading) return
@@ -148,7 +151,25 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
     } finally {
       setLoading(false)
     }
+
+    // 置顶公告横幅（失败静默，不影响首页主数据）
+    try {
+      const res = await fetchNotices()
+      const pinned = res.items.find((n) => n.pinned)
+      if (pinned) {
+        setPinnedNotice(pinned)
+        setNoticeVisible(true)
+      }
+    } catch {
+      /* 忽略公告拉取失败 */
+    }
   }
+
+  useEffect(() => {
+    if (!noticeVisible) return
+    const timer = setTimeout(() => setNoticeVisible(false), 3000)
+    return () => clearTimeout(timer)
+  }, [noticeVisible, pinnedNotice])
 
   useEffect(() => {
     if (active) {
@@ -249,6 +270,19 @@ export default function HomeTab({ active, onSwitchTab }: Props) {
           )}
         </View>
       </View>
+
+      {pinnedNotice && noticeVisible && (
+        <View className='notice-banner animate-slide-up' onClick={() => Taro.navigateTo({ url: '/pages/notice/list' })}>
+          <Text className='notice-banner-icon'>📢</Text>
+          <Text className='notice-banner-title'>{pinnedNotice.title}</Text>
+          <Text
+            className='notice-banner-close'
+            onClick={(e) => { e.stopPropagation(); setNoticeVisible(false) }}
+          >
+            ✕
+          </Text>
+        </View>
+      )}
 
       <View className='quick-entries animate-slide-up' style={{ animationDelay: '0.1s' }}>
         <View className='quick-entry tap-feedback' hoverClass={pressHoverClass()} onClick={() => Taro.navigateTo({ url: '/pages/daily/index' })}>

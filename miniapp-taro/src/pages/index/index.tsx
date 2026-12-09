@@ -12,6 +12,9 @@ import { postAnalyticsEvent } from '@/api/services'
 import { isLoggedIn } from '@/utils/auth'
 import './index.scss'
 
+/* A1 品牌分享卡：构建时由 copy patterns 拷入 dist/assets，分享卡用代码包路径引用（避免 base64 内联撑包体） */
+const SHARE_COVER = '/assets/share-cover.png'
+
 export default function IndexPage() {
   const [tab, setTab] = useState(0)
   const [cultureCat, setCultureCat] = useState('all')
@@ -29,13 +32,13 @@ export default function IndexPage() {
     }
   }
 
-  /* E-A 分享：首页品牌卡（分享回调内 fire-and-forget 埋点，失败不影响分享） */
+  /* E-A 分享：首页品牌卡（分享回调内 fire-and-forget 埋点，失败不影响分享；imageUrl 为品牌分享卡） */
   useShareAppMessage(() => {
     void postAnalyticsEvent({ event_type: 'share', page_path: '/pages/index/index', meta: { from: 'menu' } }).catch(() => {})
-    return { title: '饶有趣 · 遇见饶平的有趣', path: '/pages/index/index' }
+    return { title: '饶有趣 · 遇见饶平的有趣', path: '/pages/index/index', imageUrl: SHARE_COVER }
   })
   /* 朋友圈分享卡片：仅支持 title/query/imageUrl，不支持自定义 path（基础库要求以官方文档核实） */
-  useShareTimeline(() => ({ title: '饶有趣 · 遇见饶平的有趣' }))
+  useShareTimeline(() => ({ title: '饶有趣 · 遇见饶平的有趣', imageUrl: SHARE_COVER }))
 
   const dismissSplash = useCallback((fadeMs: number) => {
     setSplashFading(true)

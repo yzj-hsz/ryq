@@ -171,6 +171,40 @@
 .w4 { background: linear-gradient(135deg, #3d6b50, #6b9e78); }
 .w5 { background: linear-gradient(135deg, #b43028, #e08a80); }
 
+/* C1 首页置顶公告横幅 */
+.notice-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 32px 8px;
+  padding: 16px 24px;
+  border-radius: $radius-sm;
+  background: rgba(201, 77, 77, 0.08);
+  border: 1px solid rgba(201, 77, 77, 0.28);
+}
+
+.notice-banner-icon {
+  flex-shrink: 0;
+  font-size: 26px;
+}
+
+.notice-banner-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 24px;
+  color: #c94d4d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice-banner-close {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  font-size: 24px;
+  color: $app-muted;
+}
+
 .banner-grid {
   display: flex;
   flex-wrap: wrap;
